@@ -7,7 +7,7 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | Step | What | Concepts | Status |
 |---|---|---|---|
 | 01 | Weather agent | State, nodes, conditional + fixed edges, the ReAct loop, checkpointing, streaming | ✅ |
-| 02 | Human approval | `interrupt`, resuming a paused graph | ⏳ |
+| 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
 | 03 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
 | 04 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
 | 05 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
@@ -35,3 +35,18 @@ START → llm ──(tool call?)──► tools ──► llm … ──(no tool
 - **Nodes**: `llm` thinks, `tools` acts.
 - **Edges**: a conditional edge after `llm` (plain Python: "is there a tool call?"), and a fixed edge from `tools` back to `llm`, which creates the loop.
 - **Checkpointer**: saves state after every step, so the second question remembers the first.
+
+## 02 · Human approval
+
+```
+START → llm ──(tool call?)──► approve ──(yes)──► tools ──► llm … ──► END
+                                  └──(no)──► llm (told the user declined)
+```
+
+```bash
+python 02_human_approval/approval_agent.py
+```
+
+- **`interrupt()`** pauses the graph inside the `approve` node. The checkpointer saves the state while it waits, so the pause could last seconds or days.
+- **`Command(resume=answer)`** wakes the graph up. The paused node **runs again from its first line**, and this time `interrupt()` returns the answer.
+- **`Command(goto=…)`** lets a node pick the next node itself. On "no", the agent adds a message saying the call was declined and goes back to the LLM.
