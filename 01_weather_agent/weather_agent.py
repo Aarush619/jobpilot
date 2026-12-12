@@ -1,0 +1,83 @@
+"""
+Step 1 of the JobPilot path: a tiny LangGraph agent.
+
+The graph:   START -> llm --(tool call?)--> tools -> llm ... -> END
+- State  : the shared "notebook" (a list of chat messages)
+- Nodes  : `llm` (thinks) and `tools` (acts)
+- Edges  : a conditional edge after `llm`, a fixed edge from `tools` back to `llm`
+- Checkpointer: saves the notebook after every step, so the agent remembers a thread
+
+Run:  python weather_agent.py
+Needs: an API key in your environment (ANTHROPIC_API_KEY or OPENAI_API_KEY).
+Pick the model with MODEL, e.g.  MODEL="openai:gpt-4o-mini" python weather_agent.py
+"""
+
+import os
+
+from langchain.chat_models import init_chat_model
+from langchain_core.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+
+
+# ---------- 1. The tool (fake for now, no weather API needed) ----------
+@tool
+def get_weather(city: str) -> str:
+    """Get today's weather forecast for a city."""
+    fake = {"pune": "80% chance of rain", "bangalore": "cloudy, 40% chance of rain"}
+    return fake.get(city.lower(), "sunny, 0% chance of rain")
+
+
+tools = [get_weather]
+
+
+# ---------- 2. The model, told which tools it may ask for ----------
+model = init_chat_model(os.getenv("MODEL", "anthropic:claude-sonnet-5-5"))
+model_with_tools = model.bind_tools(tools)
+
+
+# ---------- 3. Nodes: plain functions that read state and return updates ----------
+def llm_node(state: MessagesState):
+    # Read the notebook, think, write one new message back.
+    # MessagesState uses an "add" reducer, so this message is appended, not replaced.
+    response = model_with_tools.invoke(state["messages"])
+    return {"messages": [response]}
+
+
+tool_node = ToolNode(tools)  # runs whatever tool calls the last LLM message asked for
+
+
+# ---------- 4. Wire up the graph ----------
+builder = StateGraph(MessagesState)
+builder.add_node("llm", llm_node)
+builder.add_node("tools", tool_node)
+
+builder.add_edge(START, "llm")
+# Conditional edge: plain Python checks "does the last message contain a tool call?"
+#   yes -> "tools", no -> END
+builder.add_conditional_edges("llm", tools_condition)
+# Fixed edge: after a tool runs, always go back to the LLM (this is the loop)
+builder.add_edge("tools", "llm")
+
+graph = builder.compile(checkpointer=InMemorySaver())
+
+
+# ---------- 5. Run it ----------
+if __name__ == "__main__":
+    print(graph.get_graph().draw_mermaid())  # paste into mermaid.live to see the graph
+
+    config = {"configurable": {"thread_id": "aarush-1"}}  # one "conversation"
+
+    # stream_mode="updates" prints each node's output as it finishes -> you see the loop
+    for question in [
+        "Should I carry an umbrella in Pune today?",
+        "And what about the city I just asked about, tomorrow too?",  # memory via checkpoint
+    ]:
+        print(f"\n=== USER: {question}")
+        for update in graph.stream(
+            {"messages": [("user", question)]}, config, stream_mode="updates"
+        ):
+            for node_name, value in update.items():
+                last = value["messages"][-1]
+                print(f"--- [{node_name}] {last.type}: {last.content or last.tool_calls}")
