@@ -7,9 +7,9 @@ The graph:   START -> llm --(tool call?)--> tools -> llm ... -> END
 - Edges  : a conditional edge after `llm`, a fixed edge from `tools` back to `llm`
 - Checkpointer: saves the notebook after every step, so the agent remembers a thread
 
-Run:  python weather_agent.py
-Needs: an API key in your environment (ANTHROPIC_API_KEY or OPENAI_API_KEY).
-Pick the model with MODEL, e.g.  MODEL="openai:gpt-4o-mini" python weather_agent.py
+Run:  python 01_weather_agent/weather_agent.py
+Needs: a free Gemini key in GOOGLE_API_KEY (from Google AI Studio).
+Swap models with MODEL, e.g.  MODEL="openai:gpt-4o-mini" python 01_weather_agent/weather_agent.py
 """
 
 import os
@@ -33,7 +33,7 @@ tools = [get_weather]
 
 
 # ---------- 2. The model, told which tools it may ask for ----------
-model = init_chat_model(os.getenv("MODEL", "anthropic:claude-sonnet-5-5"))
+model = init_chat_model(os.getenv("MODEL", "google_genai:gemini-flash-latest"))
 model_with_tools = model.bind_tools(tools)
 
 

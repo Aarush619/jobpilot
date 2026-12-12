@@ -4,11 +4,14 @@
   "postCreateCommand": "pip install -r requirements.txt",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python"]
+      "extensions": [
+        "ms-python.python"
+      ]
     }
   },
   "secrets": {
-    "ANTHROPIC_API_KEY": { "description": "Personal Anthropic API key (add this OR OPENAI_API_KEY)" },
-    "OPENAI_API_KEY": { "description": "Personal OpenAI API key (add this OR ANTHROPIC_API_KEY)" }
+    "GOOGLE_API_KEY": {
+      "description": "Free Gemini API key from https://aistudio.google.com/apikey"
+    }
   }
 }

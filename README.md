@@ -15,14 +15,14 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 
 ## Run it (GitHub Codespaces)
 
-1. Add a personal API key as a Codespaces secret (**Settings → Codespaces → Secrets**): `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`.
+1. Get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey) and add it as a Codespaces secret named `GOOGLE_API_KEY` (**Settings → Codespaces → Secrets**).
 2. **Code → Codespaces → Create codespace**. Packages install automatically.
 3. Run:
 
 ```bash
 python 01_weather_agent/weather_agent.py
-# using OpenAI instead:
-MODEL="openai:gpt-4o-mini" python 01_weather_agent/weather_agent.py
+# a specific Gemini model:
+MODEL="google_genai:gemini-2.5-flash" python 01_weather_agent/weather_agent.py
 ```
 
 ## 01 · Weather agent
