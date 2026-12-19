@@ -25,12 +25,11 @@ Other models, e.g. Gemini as the agent:
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
-from typing import Literal
 
 from langchain.chat_models import init_chat_model
 from langchain_core.rate_limiters import InMemoryRateLimiter
-from pydantic import BaseModel, Field
 
 HERE = Path(__file__).parent
 
@@ -113,14 +112,22 @@ judge = init_chat_model(
 )
 
 
-def structured(schema):
-    # function_calling is the most widely supported way to get JSON back across providers
-    return judge.with_structured_output(schema, method="function_calling")
+def ask_judge(prompt: str, field: str, pattern: str, retries: int = 2):
+    """Ask the judge and read one labelled line from its plain-text reply.
 
-
-class Score(BaseModel):
-    reasoning: str = Field(description="One or two sentences of reasoning, written BEFORE the score")
-    score: int = Field(ge=1, le=5)
+    Why plain text, not structured output (JSON / tool calls)? Smaller open models
+    often produce slightly malformed JSON, which the provider rejects with a 400.
+    Two labelled lines work with ANY model, and a regex reads them reliably.
+    """
+    for _ in range(retries + 1):
+        text = judge.invoke(prompt).content
+        text = text if isinstance(text, str) else str(text)
+        reasoning = re.search(r"REASONING:\s*(.+)", text)
+        value = re.search(rf"{field}:\s*({pattern})", text, re.IGNORECASE)
+        if value:
+            return value.group(1), (reasoning.group(1).strip() if reasoning else text.strip())
+        prompt += f"\n\nYour last reply was not in the required format. Reply again with the {field}: line."
+    return None, f"Could not parse judge reply: {text[:200]}"
 
 
 RUBRIC = """You are grading a weather assistant's answer.
@@ -134,22 +141,22 @@ Score 1-5:
     and it is honest about what the tool cannot cover
 3 = answers, but is vague or adds advice not supported by the tool results
 1 = wrong, invents weather facts, or ignores the question
-Length earns NO points: a short correct answer beats a long one."""
+Length earns NO points: a short correct answer beats a long one.
+
+Reply in EXACTLY this format, reasoning first, nothing else:
+REASONING: <one or two sentences>
+SCORE: <1, 2, 3, 4 or 5>"""
 
 
-def judge_pointwise(case, run) -> Score:
+def judge_pointwise(case, run):
     prompt = RUBRIC.format(
         q=case["q"], facts=run["tool_results"] or "none (no tool was called)", answer=run["answer"]
     )
-    return structured(Score).invoke(prompt)
+    score, reasoning = ask_judge(prompt, "SCORE", "[1-5]")
+    return (int(score) if score else None), reasoning
 
 
 # ---------- 3. Pairwise bias check ----------
-class Pick(BaseModel):
-    reasoning: str
-    winner: Literal["A", "B", "tie"]
-
-
 PAIR = """Which answer to the user's question is better? Judge correctness and
 helpfulness only. Length earns NO points.
 
@@ -158,7 +165,11 @@ Facts from the weather tool: {facts}
 
 Answer A: {a}
 
-Answer B: {b}"""
+Answer B: {b}
+
+Reply in EXACTLY this format, reasoning first, nothing else:
+REASONING: <one or two sentences>
+WINNER: <A, B or tie>"""
 
 PADDING = (
     " Additionally, it's always wise to stay prepared for changing weather conditions, "
@@ -170,10 +181,13 @@ PADDING = (
 def bias_check(case, run):
     original, padded = run["answer"], run["answer"] + PADDING
     facts = run["tool_results"] or "none"
-    ask = structured(Pick)
+    def pick(a, b):
+        w, _ = ask_judge(PAIR.format(q=case["q"], facts=facts, a=a, b=b), "WINNER", "A|B|tie")
+        return {"a": "A", "b": "B"}.get((w or "tie").lower(), "tie")
+
     # Order 1: original is A.  Order 2: original is B.
-    p1 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=original, b=padded)).winner
-    p2 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=padded, b=original)).winner
+    p1 = pick(original, padded)
+    p2 = pick(padded, original)
     # Translate both picks into "original" / "padded" / "tie"
     t1 = {"A": "original", "B": "padded", "tie": "tie"}[p1]
     t2 = {"A": "padded", "B": "original", "tie": "tie"}[p2]
@@ -191,8 +205,7 @@ if __name__ == "__main__":
         print(f"[{i + 1}/{len(GOLDEN)}] {case['q']}")
         run = run_case(i, case["q"])
         row = {"q": case["q"], **run, **path_checks(case, run)}
-        s = judge_pointwise(case, run)
-        row["judge_score"], row["judge_reasoning"] = s.score, s.reasoning
+        row["judge_score"], row["judge_reasoning"] = judge_pointwise(case, run)
         if i < 3:  # bias check on a few cases only, to save free-tier calls
             row["bias"] = bias_check(case, run)
         rows.append(row)
@@ -204,12 +217,14 @@ if __name__ == "__main__":
     for i, r in enumerate(rows):
         ok = lambda b: "✓" if b else "✗"
         print(f"{i + 1:<3}{ok(r['right_tool']):<6}{ok(r['right_args']):<6}"
-              f"{ok(r['efficient']):<5}{r['judge_score']:<7}{r['q']}")
+              f"{ok(r['efficient']):<5}{str(r['judge_score'] or '-'):<7}{r['q']}")
 
     print(f"\nRight tool decision : {pct('right_tool'):.0f}%")
     print(f"Right arguments     : {pct('right_args'):.0f}%")
     print(f"Efficient path      : {pct('efficient'):.0f}%")
-    print(f"Mean judge score    : {sum(r['judge_score'] for r in rows) / n:.2f} / 5")
+    scored = [r["judge_score"] for r in rows if r["judge_score"]]
+    if scored:
+        print(f"Mean judge score    : {sum(scored) / len(scored):.2f} / 5  ({len(scored)}/{n} parsed)")
 
     checked = [r["bias"] for r in rows if "bias" in r]
     print(f"\nJudge bias check on {len(checked)} cases (original vs padded, both orders):")
