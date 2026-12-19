@@ -37,7 +37,7 @@ HERE = Path(__file__).parent
 # Free tiers allow only a few requests per minute, so every LLM call waits its turn.
 # Each provider has its own quota, so each gets its own limiter.
 agent_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("AGENT_RPS", "0.4")))
-judge_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("JUDGE_RPS", "0.4")))
+judge_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("JUDGE_RPS", "0.06")))
 
 # ---------- Load the step-1 agent (folder names start with a digit, so no plain import) ----------
 spec = importlib.util.spec_from_file_location(
@@ -94,10 +94,22 @@ def path_checks(case, run):
 
 
 # ---------- 2. Pointwise judge ----------
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "groq:qwen/qwen3.8-27b")
+judge_kwargs = {}
+if JUDGE_MODEL.startswith("groq:"):
+    # Groq's free tier caps OUTPUT tokens per minute (e.g. 1,000 for Qwen), and it
+    # counts the max you *allow*, not just what's written. So keep the cap small...
+    judge_kwargs["max_tokens"] = int(os.getenv("JUDGE_MAX_TOKENS", "250"))
+    if "qwen" in JUDGE_MODEL:
+        # ...and switch off Qwen's hidden "thinking" tokens, which eat that budget.
+        judge_kwargs["reasoning_effort"] = "none"
+
 judge = init_chat_model(
-    os.getenv("JUDGE_MODEL", "groq:qwen/qwen3.8-27b"),
+    JUDGE_MODEL,
     temperature=0,
     rate_limiter=judge_limiter,
+    max_retries=4,  # back off and retry if a per-minute limit is still hit
+    **judge_kwargs,
 )
 
 
@@ -107,7 +119,7 @@ def structured(schema):
 
 
 class Score(BaseModel):
-    reasoning: str = Field(description="Short reasoning, written BEFORE the score")
+    reasoning: str = Field(description="One or two sentences of reasoning, written BEFORE the score")
     score: int = Field(ge=1, le=5)
 
 

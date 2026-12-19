@@ -73,4 +73,4 @@ Runs the step-01 agent on a small golden set, then checks it three ways:
 | **Pointwise judge** | LLM scores each answer 1–5 against a rubric, reasoning before score | Invented facts, vague answers |
 | **Judge bias** | Judge compares the answer vs a padded copy, **both orders** | Position bias (pick flips with order), verbosity bias (prefers padding) |
 
-Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes a few minutes. Results, including the judge's reasoning, go to `03_evals/results.json`.
+Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes about 5 minutes. The judge's output is capped (`JUDGE_MAX_TOKENS`) and Qwen's thinking is switched off, because Groq's free tier limits output tokens per minute. Results, including the judge's reasoning, go to `03_evals/results.json`.
