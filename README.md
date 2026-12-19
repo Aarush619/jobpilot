@@ -55,9 +55,15 @@ python 02_human_approval/approval_agent.py
 ## 03 · Evals
 
 ```bash
+pip install -r requirements.txt   # adds langchain-groq
 python 03_evals/eval_weather.py
-# judge from a different model family (avoids self-preference bias):
-JUDGE_MODEL="openai:gpt-4o-mini" python 03_evals/eval_weather.py
+```
+
+The agent runs on **Gemini**; the judge runs on **Llama 3.3 70B via Groq** (free key at [console.groq.com/keys](https://console.groq.com/keys), saved as the Codespaces secret `GROQ_API_KEY`). A judge from a different model family avoids self-preference bias, and splitting calls across two free quotas avoids `429` errors.
+
+```bash
+# use a different judge:
+JUDGE_MODEL="google_genai:gemini-flash-latest" python 03_evals/eval_weather.py
 ```
 
 Runs the step-01 agent on a small golden set, then checks it three ways:
@@ -68,4 +74,4 @@ Runs the step-01 agent on a small golden set, then checks it three ways:
 | **Pointwise judge** | LLM scores each answer 1–5 against a rubric, reasoning before score | Invented facts, vague answers |
 | **Judge bias** | Judge compares the answer vs a padded copy, **both orders** | Position bias (pick flips with order), verbosity bias (prefers padding) |
 
-Every LLM call is rate-limited (`RPS`, default 0.2/s) to stay inside free-tier limits, so a full run takes a few minutes. Results, including the judge's reasoning, go to `03_evals/results.json`.
+Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes a few minutes. Results, including the judge's reasoning, go to `03_evals/results.json`.

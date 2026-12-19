@@ -10,9 +10,13 @@ Three kinds of checks, from cheapest to most expensive:
        - picks differ between orders -> POSITION bias
        - prefers the padded copy both times -> VERBOSITY bias
 
-Run:  python 03_evals/eval_weather.py
-Tip: a judge from a different model family avoids self-preference bias, e.g.
-     JUDGE_MODEL="openai:gpt-4o-mini" python 03_evals/eval_weather.py
+The agent runs on Gemini; the judge runs on Llama via Groq (free). Two benefits:
+  - a judge from a DIFFERENT model family avoids self-preference bias
+  - the calls are split across two free quotas, so you hit 429 errors less often
+
+Needs: GOOGLE_API_KEY (agent) and GROQ_API_KEY (judge, free at console.groq.com/keys)
+Run:   python 03_evals/eval_weather.py
+Other judge:  JUDGE_MODEL="google_genai:gemini-flash-latest" python 03_evals/eval_weather.py
 """
 
 import importlib.util
@@ -28,7 +32,9 @@ from pydantic import BaseModel, Field
 HERE = Path(__file__).parent
 
 # Free tiers allow only a few requests per minute, so every LLM call waits its turn.
-limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("RPS", "0.2")))
+# Each provider has its own quota, so each gets its own limiter.
+agent_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("AGENT_RPS", "0.15")))
+judge_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("JUDGE_RPS", "0.4")))
 
 # ---------- Load the step-1 agent (folder names start with a digit, so no plain import) ----------
 spec = importlib.util.spec_from_file_location(
@@ -36,7 +42,7 @@ spec = importlib.util.spec_from_file_location(
 )
 agent = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(agent)
-agent.model.rate_limiter = limiter  # the bound model shares this object
+agent.model.rate_limiter = agent_limiter  # the bound model shares this object
 
 # ---------- The golden set: question + what a good run looks like ----------
 # expected_city=None means the agent should NOT call the tool at all.
@@ -86,10 +92,15 @@ def path_checks(case, run):
 
 # ---------- 2. Pointwise judge ----------
 judge = init_chat_model(
-    os.getenv("JUDGE_MODEL", "google_genai:gemini-flash-latest"),
+    os.getenv("JUDGE_MODEL", "groq:llama-3.3-70b-versatile"),
     temperature=0,
-    rate_limiter=limiter,
+    rate_limiter=judge_limiter,
 )
+
+
+def structured(schema):
+    # function_calling is the most widely supported way to get JSON back across providers
+    return judge.with_structured_output(schema, method="function_calling")
 
 
 class Score(BaseModel):
@@ -115,7 +126,7 @@ def judge_pointwise(case, run) -> Score:
     prompt = RUBRIC.format(
         q=case["q"], facts=run["tool_results"] or "none (no tool was called)", answer=run["answer"]
     )
-    return judge.with_structured_output(Score).invoke(prompt)
+    return structured(Score).invoke(prompt)
 
 
 # ---------- 3. Pairwise bias check ----------
@@ -144,7 +155,7 @@ PADDING = (
 def bias_check(case, run):
     original, padded = run["answer"], run["answer"] + PADDING
     facts = run["tool_results"] or "none"
-    ask = judge.with_structured_output(Pick)
+    ask = structured(Pick)
     # Order 1: original is A.  Order 2: original is B.
     p1 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=original, b=padded)).winner
     p2 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=padded, b=original)).winner
