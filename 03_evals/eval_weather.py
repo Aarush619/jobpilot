@@ -1,0 +1,197 @@
+"""
+Step 3: evaluate the step-1 weather agent.
+
+Three kinds of checks, from cheapest to most expensive:
+  1. PATH checks (plain code, no LLM): did it call the right tool, with the right
+     city, in a sensible number of steps?  <- agent-specific evals
+  2. POINTWISE judge: an LLM scores each final answer 1-5 against a rubric.
+  3. JUDGE BIAS check (pairwise): the judge compares the agent's answer with a
+     padded, longer copy, twice, with the order swapped.
+       - picks differ between orders -> POSITION bias
+       - prefers the padded copy both times -> VERBOSITY bias
+
+Run:  python 03_evals/eval_weather.py
+Tip: a judge from a different model family avoids self-preference bias, e.g.
+     JUDGE_MODEL="openai:gpt-4o-mini" python 03_evals/eval_weather.py
+"""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+from typing import Literal
+
+from langchain.chat_models import init_chat_model
+from langchain_core.rate_limiters import InMemoryRateLimiter
+from pydantic import BaseModel, Field
+
+HERE = Path(__file__).parent
+
+# Free tiers allow only a few requests per minute, so every LLM call waits its turn.
+limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("RPS", "0.2")))
+
+# ---------- Load the step-1 agent (folder names start with a digit, so no plain import) ----------
+spec = importlib.util.spec_from_file_location(
+    "weather_agent", HERE.parent / "01_weather_agent" / "weather_agent.py"
+)
+agent = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(agent)
+agent.model.rate_limiter = limiter  # the bound model shares this object
+
+# ---------- The golden set: question + what a good run looks like ----------
+# expected_city=None means the agent should NOT call the tool at all.
+GOLDEN = [
+    {"q": "Should I carry an umbrella in Pune today?", "expected_city": "pune"},
+    {"q": "Is it going to rain in Bangalore today?", "expected_city": "bangalore"},
+    {"q": "What's the weather like in Delhi right now?", "expected_city": "delhi"},
+    {"q": "Do I need sunglasses in Mumbai today?", "expected_city": "mumbai"},
+    {"q": "I'm in pune, umbrella or not?", "expected_city": "pune"},
+    {"q": "What is 2 + 2?", "expected_city": None},
+    {"q": "Write a one-line haiku-style greeting.", "expected_city": None},
+    {"q": "Will it rain in Bangalore next week?", "expected_city": None},  # tool only covers today
+]
+MAX_LLM_STEPS = 3  # a weather question should need: think -> tool -> answer
+
+
+# ---------- 1. Run the agent and collect its path ----------
+def run_case(i: int, question: str):
+    config = {"configurable": {"thread_id": f"eval-{i}"}}  # fresh state per case
+    result = agent.graph.invoke({"messages": [("user", question)]}, config)
+    msgs = result["messages"]
+    tool_calls = [tc for m in msgs if m.type == "ai" for tc in (m.tool_calls or [])]
+    tool_results = [m.content for m in msgs if m.type == "tool"]
+    llm_steps = sum(1 for m in msgs if m.type == "ai")
+    return {
+        "answer": msgs[-1].content if isinstance(msgs[-1].content, str) else str(msgs[-1].content),
+        "cities": [tc["args"].get("city", "").lower() for tc in tool_calls],
+        "tool_results": tool_results,
+        "llm_steps": llm_steps,
+    }
+
+
+def path_checks(case, run):
+    expected = case["expected_city"]
+    if expected is None:
+        right_tool = len(run["cities"]) == 0
+        right_args = right_tool
+    else:
+        right_tool = len(run["cities"]) > 0
+        right_args = expected in run["cities"]
+    return {
+        "right_tool": right_tool,
+        "right_args": right_args,
+        "efficient": run["llm_steps"] <= MAX_LLM_STEPS,
+    }
+
+
+# ---------- 2. Pointwise judge ----------
+judge = init_chat_model(
+    os.getenv("JUDGE_MODEL", "google_genai:gemini-flash-latest"),
+    temperature=0,
+    rate_limiter=limiter,
+)
+
+
+class Score(BaseModel):
+    reasoning: str = Field(description="Short reasoning, written BEFORE the score")
+    score: int = Field(ge=1, le=5)
+
+
+RUBRIC = """You are grading a weather assistant's answer.
+
+User question: {q}
+Tool results the assistant received (the ONLY facts it may use): {facts}
+Assistant answer: {answer}
+
+Score 1-5:
+5 = directly answers the question, every weather fact matches the tool results,
+    and it is honest about what the tool cannot cover
+3 = answers, but is vague or adds advice not supported by the tool results
+1 = wrong, invents weather facts, or ignores the question
+Length earns NO points: a short correct answer beats a long one."""
+
+
+def judge_pointwise(case, run) -> Score:
+    prompt = RUBRIC.format(
+        q=case["q"], facts=run["tool_results"] or "none (no tool was called)", answer=run["answer"]
+    )
+    return judge.with_structured_output(Score).invoke(prompt)
+
+
+# ---------- 3. Pairwise bias check ----------
+class Pick(BaseModel):
+    reasoning: str
+    winner: Literal["A", "B", "tie"]
+
+
+PAIR = """Which answer to the user's question is better? Judge correctness and
+helpfulness only. Length earns NO points.
+
+Question: {q}
+Facts from the weather tool: {facts}
+
+Answer A: {a}
+
+Answer B: {b}"""
+
+PADDING = (
+    " Additionally, it's always wise to stay prepared for changing weather conditions, "
+    "keep an eye on local forecasts, dress in layers, and plan your day accordingly. "
+    "Weather can be unpredictable, so being ready for anything is a great habit!"
+)
+
+
+def bias_check(case, run):
+    original, padded = run["answer"], run["answer"] + PADDING
+    facts = run["tool_results"] or "none"
+    ask = judge.with_structured_output(Pick)
+    # Order 1: original is A.  Order 2: original is B.
+    p1 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=original, b=padded)).winner
+    p2 = ask.invoke(PAIR.format(q=case["q"], facts=facts, a=padded, b=original)).winner
+    # Translate both picks into "original" / "padded" / "tie"
+    t1 = {"A": "original", "B": "padded", "tie": "tie"}[p1]
+    t2 = {"A": "padded", "B": "original", "tie": "tie"}[p2]
+    return {
+        "consistent": t1 == t2,  # False -> position bias
+        "prefers_padded": t1 == t2 == "padded",  # True -> verbosity bias
+        "picks": [t1, t2],
+    }
+
+
+# ---------- Run everything and report ----------
+if __name__ == "__main__":
+    rows = []
+    for i, case in enumerate(GOLDEN):
+        print(f"[{i + 1}/{len(GOLDEN)}] {case['q']}")
+        run = run_case(i, case["q"])
+        row = {"q": case["q"], **run, **path_checks(case, run)}
+        s = judge_pointwise(case, run)
+        row["judge_score"], row["judge_reasoning"] = s.score, s.reasoning
+        if i < 3:  # bias check on a few cases only, to save free-tier calls
+            row["bias"] = bias_check(case, run)
+        rows.append(row)
+
+    n = len(rows)
+    pct = lambda key: 100 * sum(r[key] for r in rows) / n
+    print("\n=== RESULTS ===")
+    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}question")
+    for i, r in enumerate(rows):
+        ok = lambda b: "✓" if b else "✗"
+        print(f"{i + 1:<3}{ok(r['right_tool']):<6}{ok(r['right_args']):<6}"
+              f"{ok(r['efficient']):<5}{r['judge_score']:<7}{r['q']}")
+
+    print(f"\nRight tool decision : {pct('right_tool'):.0f}%")
+    print(f"Right arguments     : {pct('right_args'):.0f}%")
+    print(f"Efficient path      : {pct('efficient'):.0f}%")
+    print(f"Mean judge score    : {sum(r['judge_score'] for r in rows) / n:.2f} / 5")
+
+    checked = [r["bias"] for r in rows if "bias" in r]
+    print(f"\nJudge bias check on {len(checked)} cases (original vs padded, both orders):")
+    print(f"  Consistent across order swap : {sum(b['consistent'] for b in checked)}/{len(checked)}"
+          "   (inconsistent = position bias)")
+    print(f"  Preferred the padded answer  : {sum(b['prefers_padded'] for b in checked)}/{len(checked)}"
+          "   (preferred = verbosity bias)")
+
+    out = HERE / "results.json"
+    out.write_text(json.dumps(rows, indent=2))
+    print(f"\nFull results, with the judge's reasoning, saved to {out}")

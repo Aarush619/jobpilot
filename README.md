@@ -8,10 +8,11 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 |---|---|---|---|
 | 01 | Weather agent | State, nodes, conditional + fixed edges, the ReAct loop, checkpointing, streaming | ✅ |
 | 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
-| 03 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
-| 04 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
-| 05 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
-| 06 | Evals | DeepEval / RAGAS, judge calibration, bias checks | ⏳ |
+| 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
+| 04 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
+| 05 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
+| 06 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
+| 07 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
 
 ## Run it (GitHub Codespaces)
 
@@ -50,3 +51,21 @@ python 02_human_approval/approval_agent.py
 - **`interrupt()`** pauses the graph inside the `approve` node. The checkpointer saves the state while it waits, so the pause could last seconds or days.
 - **`Command(resume=answer)`** wakes the graph up. The paused node **runs again from its first line**, and this time `interrupt()` returns the answer.
 - **`Command(goto=…)`** lets a node pick the next node itself. On "no", the agent adds a message saying the call was declined and goes back to the LLM.
+
+## 03 · Evals
+
+```bash
+python 03_evals/eval_weather.py
+# judge from a different model family (avoids self-preference bias):
+JUDGE_MODEL="openai:gpt-4o-mini" python 03_evals/eval_weather.py
+```
+
+Runs the step-01 agent on a small golden set, then checks it three ways:
+
+| Check | How | Catches |
+|---|---|---|
+| **Path** | Plain code over the message list | Wrong tool, wrong city, loops / wasted steps |
+| **Pointwise judge** | LLM scores each answer 1–5 against a rubric, reasoning before score | Invented facts, vague answers |
+| **Judge bias** | Judge compares the answer vs a padded copy, **both orders** | Position bias (pick flips with order), verbosity bias (prefers padding) |
+
+Every LLM call is rate-limited (`RPS`, default 0.2/s) to stay inside free-tier limits, so a full run takes a few minutes. Results, including the judge's reasoning, go to `03_evals/results.json`.
