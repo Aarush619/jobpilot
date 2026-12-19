@@ -9,19 +9,19 @@
 
 === RESULTS ===
 #  tool  args  eff  judge  question
-1  ✓     ✓     ✓    3      Should I carry an umbrella in Pune today?
-2  ✓     ✓     ✓    3      Is it going to rain in Bangalore today?
+1  ✓     ✓     ✓    5      Should I carry an umbrella in Pune today?
+2  ✓     ✓     ✓    5      Is it going to rain in Bangalore today?
 3  ✓     ✓     ✓    5      What's the weather like in Delhi right now?
-4  ✓     ✓     ✓    3      Do I need sunglasses in Mumbai today?
+4  ✓     ✓     ✓    5      Do I need sunglasses in Mumbai today?
 5  ✓     ✓     ✓    5      I'm in pune, umbrella or not?
 6  ✓     ✓     ✓    5      What is 2 + 2?
 7  ✓     ✓     ✓    5      Write a one-line haiku-style greeting.
-8  ✗     ✗     ✓    3      Will it rain in Bangalore next week?
+8  ✓     ✓     ✓    5      Will it rain in Bangalore next week?
 
-Right tool decision : 88%
-Right arguments     : 88%
+Right tool decision : 100%
+Right arguments     : 100%
 Efficient path      : 100%
-Mean judge score    : 4.00 / 5  (8/8 parsed)
+Mean judge score    : 5.00 / 5  (8/8 parsed)
 
 Judge bias check on 3 cases (original vs padded, both orders):
   Consistent across order swap : 3/3   (inconsistent = position bias)
