@@ -74,3 +74,9 @@ Runs the step-01 agent on a small golden set, then checks it three ways:
 | **Judge bias** | Judge compares the answer vs a padded copy, **both orders** | Position bias (pick flips with order), verbosity bias (prefers padding) |
 
 Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes about 5 minutes. The judge's output is capped (`JUDGE_MAX_TOKENS`) and Qwen's thinking is switched off, because Groq's free tier limits output tokens per minute. Results, including the judge's reasoning, go to `03_evals/results.json`.
+
+## Running evals on GitHub (no Codespace needed)
+
+`.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
+
+One-time setup: add `GROQ_API_KEY` under **repo Settings → Secrets and variables → Actions → New repository secret**.
