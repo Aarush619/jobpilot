@@ -75,6 +75,19 @@ Runs the step-01 agent on a small golden set, then checks it three ways:
 
 Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes about 5 minutes. The judge's output is capped (`JUDGE_MAX_TOKENS`) and Qwen's thinking is switched off, because Groq's free tier limits output tokens per minute. Results, including the judge's reasoning, go to `03_evals/results.json`.
 
+### Eval log
+
+| Run | Change | Right tool | Mean judge | Position-consistent | Prefers padding |
+|---|---|---|---|---|---|
+| 1 | Baseline | 88% | 4.00 | 3/3 | 0/3 |
+| 2 | Agent system prompt ("tool covers today only") + clearer rubric | **100%** | **5.00** | 3/3 | 0/3 |
+
+**What run 1 found:**
+- **An agent failure:** asked about *next week*, the agent called the today-only tool and presented today's forecast as next week's. The tool's docstring alone wasn't enough; a system prompt fixed it.
+- **A judge failure:** the judge missed that error (it gave 3, for the wrong reason) and marked down harmless advice like "take an umbrella" as "unsupported". The rubric was ambiguous. After it was fixed to check the time frame first and allow common-sense advice, the scores matched what a human would give.
+
+**Caveat:** a perfect score on 8 easy questions means the golden set is too easy, not that the agent is perfect. Next: harder cases, and calibrating the judge against hand labels.
+
 ## Running evals on GitHub (no Codespace needed)
 
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
