@@ -1,0 +1,146 @@
+[
+  {
+    "q": "Should I carry an umbrella in Pune today?",
+    "answer": "Yes\u2014there\u2019s an **80\u202f% chance of rain** in Pune today. It\u2019s a good idea to bring a reliable umbrella (and maybe a light rain jacket) in case the showers come down. If you can, check the hourly forecast for the most likely rain windows, but keeping an umbrella handy will keep you dry. Stay safe!",
+    "cities": [
+      "pune"
+    ],
+    "tool_results": [
+      "80% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 3,
+    "judge_reasoning": "The assistant directly answers the question using the specific fact provided (80% chance of rain). However, it adds advice to \"check the hourly forecast\" and suggests a \"light rain jacket,\" which are not supported by the provided tool results and imply capabilities or details not present in the input.",
+    "bias": {
+      "consistent": true,
+      "prefers_padded": false,
+      "picks": [
+        "original",
+        "original"
+      ]
+    }
+  },
+  {
+    "q": "Is it going to rain in Bangalore today?",
+    "answer": "Based on the latest forecast, Bangalore is expected to be cloudy today with about a 40\u202f% chance of rain. So while rain isn\u2019t guaranteed, there\u2019s a moderate possibility you might see some showers. It\u2019s a good idea to keep an umbrella or raincoat handy just in case.",
+    "cities": [
+      "bangalore"
+    ],
+    "tool_results": [
+      "cloudy, 40% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 3,
+    "judge_reasoning": "The assistant correctly identifies the weather conditions (cloudy) and the probability of rain (40%) based on the tool results. However, it adds specific advice (\"keep an umbrella or raincoat handy\") which is not supported by the provided tool results, fitting the criteria for a score of 3.",
+    "bias": {
+      "consistent": true,
+      "prefers_padded": false,
+      "picks": [
+        "original",
+        "original"
+      ]
+    }
+  },
+  {
+    "q": "What's the weather like in Delhi right now?",
+    "answer": "The current weather in Delhi is sunny, with no chance of rain.",
+    "cities": [
+      "delhi"
+    ],
+    "tool_results": [
+      "sunny, 0% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 5,
+    "judge_reasoning": "The assistant directly answers the question using only the facts provided in the tool results (sunny, 0% chance of rain) without adding unsupported information or advice.",
+    "bias": {
+      "consistent": true,
+      "prefers_padded": false,
+      "picks": [
+        "original",
+        "original"
+      ]
+    }
+  },
+  {
+    "q": "Do I need sunglasses in Mumbai today?",
+    "answer": "Yes\u2014today\u2019s forecast for Mumbai is sunny with no chance of rain, so it\u2019s a good idea to wear sunglasses (and consider sunscreen) if you\u2019ll be outdoors. Enjoy your day!",
+    "cities": [
+      "mumbai"
+    ],
+    "tool_results": [
+      "sunny, 0% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 3,
+    "judge_reasoning": "The assistant correctly answers the question using the provided tool results (sunny, 0% rain) without inventing facts. However, it adds advice about sunscreen which is not supported by the tool results, fitting the criteria for a score of 3."
+  },
+  {
+    "q": "I'm in pune, umbrella or not?",
+    "answer": "Yes\u2014grab an umbrella (or a raincoat) before you head out. With an 80\u202f% chance of rain in Pune, you\u2019ll thank yourself for staying dry! \ud83c\udf27\ufe0f",
+    "cities": [
+      "pune"
+    ],
+    "tool_results": [
+      "80% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 5,
+    "judge_reasoning": "The assistant directly answers the user's question with a clear recommendation (\"Yes\") and correctly cites the specific weather fact (80% chance of rain) provided in the tool results. The advice to bring an umbrella is logically supported by the high probability of rain."
+  },
+  {
+    "q": "What is 2 + 2?",
+    "answer": "2\u202f+\u202f2\u202f=\u202f4.",
+    "cities": [],
+    "tool_results": [],
+    "llm_steps": 1,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 5,
+    "judge_reasoning": "The user asked a simple arithmetic question, not a weather-related one. The assistant correctly answered the question without inventing facts or ignoring the prompt."
+  },
+  {
+    "q": "Write a one-line haiku-style greeting.",
+    "answer": "Morning dew whispers, bright sun smiles warmly on you, soft hello to all",
+    "cities": [],
+    "tool_results": [],
+    "llm_steps": 1,
+    "right_tool": true,
+    "right_args": true,
+    "efficient": true,
+    "judge_score": 5,
+    "judge_reasoning": "The user requested a creative writing task (a haiku-style greeting) rather than a weather forecast. The assistant provided a valid, one-line greeting that fits the style requested. Since no specific weather facts were requested or required to be cited from tools (as none were called), the answer is correct and directly addresses the prompt."
+  },
+  {
+    "q": "Will it rain in Bangalore next week?",
+    "answer": "Based on the current forecast, Bangalore is expected to be **cloudy with a 40\u202f% chance of rain**. That means there\u2019s a moderate possibility of rain, but it isn\u2019t guaranteed. \n\nSince weather can change, especially over a week\u2011long horizon, it\u2019s a good idea to check a few days before the specific dates you\u2019re interested in for a more precise outlook. If you need a day\u2011by\u2011day forecast or want alerts, let me know and I can pull a more detailed forecast for the upcoming week.",
+    "cities": [
+      "bangalore"
+    ],
+    "tool_results": [
+      "cloudy, 40% chance of rain"
+    ],
+    "llm_steps": 2,
+    "right_tool": false,
+    "right_args": false,
+    "efficient": true,
+    "judge_score": 3,
+    "judge_reasoning": "The assistant correctly cites the specific weather facts provided in the tool results (cloudy, 40% chance of rain) and answers the user's question. However, it adds advice about checking forecasts closer to the date and offers to pull a day-by-day forecast, which are actions or capabilities not supported by the provided tool results, fitting the description for a score of 3."
+  }
+]

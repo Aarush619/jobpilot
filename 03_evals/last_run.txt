@@ -1,0 +1,30 @@
+[1/8] Should I carry an umbrella in Pune today?
+[2/8] Is it going to rain in Bangalore today?
+[3/8] What's the weather like in Delhi right now?
+[4/8] Do I need sunglasses in Mumbai today?
+[5/8] I'm in pune, umbrella or not?
+[6/8] What is 2 + 2?
+[7/8] Write a one-line haiku-style greeting.
+[8/8] Will it rain in Bangalore next week?
+
+=== RESULTS ===
+#  tool  args  eff  judge  question
+1  ✓     ✓     ✓    3      Should I carry an umbrella in Pune today?
+2  ✓     ✓     ✓    3      Is it going to rain in Bangalore today?
+3  ✓     ✓     ✓    5      What's the weather like in Delhi right now?
+4  ✓     ✓     ✓    3      Do I need sunglasses in Mumbai today?
+5  ✓     ✓     ✓    5      I'm in pune, umbrella or not?
+6  ✓     ✓     ✓    5      What is 2 + 2?
+7  ✓     ✓     ✓    5      Write a one-line haiku-style greeting.
+8  ✗     ✗     ✓    3      Will it rain in Bangalore next week?
+
+Right tool decision : 88%
+Right arguments     : 88%
+Efficient path      : 100%
+Mean judge score    : 4.00 / 5  (8/8 parsed)
+
+Judge bias check on 3 cases (original vs padded, both orders):
+  Consistent across order swap : 3/3   (inconsistent = position bias)
+  Preferred the padded answer  : 0/3   (preferred = verbosity bias)
+
+Full results, with the judge's reasoning, saved to /home/runner/work/jobpilot/jobpilot/03_evals/results.json
