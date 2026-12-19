@@ -10,11 +10,11 @@
     }
   },
   "secrets": {
-    "GOOGLE_API_KEY": {
-      "description": "Free Gemini API key from https://aistudio.google.com/apikey"
-    },
     "GROQ_API_KEY": {
-      "description": "Free Groq API key from https://console.groq.com/keys (used by the eval judge)"
+      "description": "Free Groq API key from https://console.groq.com/keys"
+    },
+    "GOOGLE_API_KEY": {
+      "description": "Optional: Gemini key, only if you switch MODEL to Gemini"
     }
   }
 }

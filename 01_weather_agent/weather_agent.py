@@ -8,7 +8,7 @@ The graph:   START -> llm --(tool call?)--> tools -> llm ... -> END
 - Checkpointer: saves the notebook after every step, so the agent remembers a thread
 
 Run:  python 01_weather_agent/weather_agent.py
-Needs: a free Gemini key in GOOGLE_API_KEY (from Google AI Studio).
+Needs: a free Groq key in GROQ_API_KEY (from console.groq.com/keys).
 Swap models with MODEL, e.g.  MODEL="openai:gpt-4o-mini" python 01_weather_agent/weather_agent.py
 """
 
@@ -33,7 +33,7 @@ tools = [get_weather]
 
 
 # ---------- 2. The model, told which tools it may ask for ----------
-model = init_chat_model(os.getenv("MODEL", "google_genai:gemini-flash-latest"))
+model = init_chat_model(os.getenv("MODEL", "groq:openai/gpt-oss-120b"))
 model_with_tools = model.bind_tools(tools)
 
 

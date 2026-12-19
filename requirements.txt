@@ -1,4 +1,4 @@
 langgraph>=1.0
 langchain>=1.0
-langchain-google-genai
 langchain-groq
+langchain-google-genai  # optional: only if you switch MODEL to Gemini

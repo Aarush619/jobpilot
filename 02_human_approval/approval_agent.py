@@ -34,7 +34,7 @@ def get_weather(city: str) -> str:
 
 
 tools = [get_weather]
-model = init_chat_model(os.getenv("MODEL", "google_genai:gemini-flash-latest"))
+model = init_chat_model(os.getenv("MODEL", "groq:openai/gpt-oss-120b"))
 model_with_tools = model.bind_tools(tools)
 
 

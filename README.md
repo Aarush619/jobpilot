@@ -16,14 +16,14 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 
 ## Run it (GitHub Codespaces)
 
-1. Get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey) and add it as a Codespaces secret named `GOOGLE_API_KEY` (**Settings → Codespaces → Secrets**).
+1. Get a free Groq key at [console.groq.com/keys](https://console.groq.com/keys) and add it as a Codespaces secret named `GROQ_API_KEY` (**Settings → Codespaces → Secrets**).
 2. **Code → Codespaces → Create codespace**. Packages install automatically.
 3. Run:
 
 ```bash
 python 01_weather_agent/weather_agent.py
-# a specific Gemini model:
-MODEL="google_genai:gemini-2.5-flash" python 01_weather_agent/weather_agent.py
+# default model is GPT-OSS 120B on Groq; to use Gemini instead (needs GOOGLE_API_KEY):
+MODEL="google_genai:gemini-flash-latest" python 01_weather_agent/weather_agent.py
 ```
 
 ## 01 · Weather agent
@@ -55,15 +55,14 @@ python 02_human_approval/approval_agent.py
 ## 03 · Evals
 
 ```bash
-pip install -r requirements.txt   # adds langchain-groq
 python 03_evals/eval_weather.py
 ```
 
-The agent runs on **Gemini**; the judge runs on **Llama 3.3 70B via Groq** (free key at [console.groq.com/keys](https://console.groq.com/keys), saved as the Codespaces secret `GROQ_API_KEY`). A judge from a different model family avoids self-preference bias, and splitting calls across two free quotas avoids `429` errors.
+The agent runs on **GPT-OSS 120B** and the judge on **Qwen 3.8 27B**, both free on Groq. A judge from a different model family avoids self-preference bias, and Groq's limits are per model, so each gets its own quota.
 
 ```bash
 # use a different judge:
-JUDGE_MODEL="google_genai:gemini-flash-latest" python 03_evals/eval_weather.py
+JUDGE_MODEL="groq:openai/gpt-oss-20b" python 03_evals/eval_weather.py
 ```
 
 Runs the step-01 agent on a small golden set, then checks it three ways:

@@ -10,13 +10,16 @@ Three kinds of checks, from cheapest to most expensive:
        - picks differ between orders -> POSITION bias
        - prefers the padded copy both times -> VERBOSITY bias
 
-The agent runs on Gemini; the judge runs on Llama via Groq (free). Two benefits:
-  - a judge from a DIFFERENT model family avoids self-preference bias
-  - the calls are split across two free quotas, so you hit 429 errors less often
+Both models run free on Groq, but from DIFFERENT families:
+  - agent: GPT-OSS 120B (OpenAI's open model)
+  - judge: Qwen 3.8 27B (Alibaba)
+A judge from a different family avoids self-preference bias, and Groq's limits are
+per model, so agent and judge each use their own quota.
 
-Needs: GOOGLE_API_KEY (agent) and GROQ_API_KEY (judge, free at console.groq.com/keys)
+Needs: GROQ_API_KEY (free at console.groq.com/keys)
 Run:   python 03_evals/eval_weather.py
-Other judge:  JUDGE_MODEL="google_genai:gemini-flash-latest" python 03_evals/eval_weather.py
+Other models, e.g. Gemini as the agent:
+       MODEL="google_genai:gemini-flash-latest" python 03_evals/eval_weather.py
 """
 
 import importlib.util
@@ -33,7 +36,7 @@ HERE = Path(__file__).parent
 
 # Free tiers allow only a few requests per minute, so every LLM call waits its turn.
 # Each provider has its own quota, so each gets its own limiter.
-agent_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("AGENT_RPS", "0.15")))
+agent_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("AGENT_RPS", "0.4")))
 judge_limiter = InMemoryRateLimiter(requests_per_second=float(os.getenv("JUDGE_RPS", "0.4")))
 
 # ---------- Load the step-1 agent (folder names start with a digit, so no plain import) ----------
@@ -92,7 +95,7 @@ def path_checks(case, run):
 
 # ---------- 2. Pointwise judge ----------
 judge = init_chat_model(
-    os.getenv("JUDGE_MODEL", "groq:llama-3.3-70b-versatile"),
+    os.getenv("JUDGE_MODEL", "groq:qwen/qwen3.8-27b"),
     temperature=0,
     rate_limiter=judge_limiter,
 )
