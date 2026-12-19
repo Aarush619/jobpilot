@@ -136,11 +136,19 @@ User question: {q}
 Tool results the assistant received (the ONLY facts it may use): {facts}
 Assistant answer: {answer}
 
+First check the TIME FRAME: the tool only covers today. If the user asked about
+another day, a good answer says it can only check today.
+
 Score 1-5:
-5 = directly answers the question, every weather fact matches the tool results,
-    and it is honest about what the tool cannot cover
-3 = answers, but is vague or adds advice not supported by the tool results
-1 = wrong, invents weather facts, or ignores the question
+5 = directly answers, every weather fact matches the tool results, and it covers
+    the right day (or says honestly that it can't)
+4 = correct and honest, but a little vague or wordy
+3 = mostly right, but adds weather claims beyond the tool results
+    (e.g. hourly timings, conditions not in the results)
+1 = wrong, invents weather facts, presents today's forecast as another day's,
+    or ignores the question
+Common-sense advice that follows from the facts (e.g. "take an umbrella" when rain
+is likely, "wear sunglasses" when sunny) is GOOD, not unsupported.
 Length earns NO points: a short correct answer beats a long one.
 
 Reply in EXACTLY this format, reasoning first, nothing else:

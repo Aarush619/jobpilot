@@ -37,10 +37,18 @@ tools = [get_weather]
 model = init_chat_model(os.getenv("MODEL", "groq:openai/gpt-oss-120b"))
 model_with_tools = model.bind_tools(tools)
 
+# A fixed system prompt. Keeping it identical on every call also makes it a
+# stable prefix, which is exactly what prompt caching needs.
+SYSTEM = (
+    "You are a weather assistant. The get_weather tool only returns TODAY's forecast. "
+    "If the user asks about any other day, say you can only check today's weather, "
+    "and never present today's forecast as the forecast for that day."
+)
+
 
 # ---------- 2. Nodes ----------
 def llm_node(state: MessagesState):
-    return {"messages": [model_with_tools.invoke(state["messages"])]}
+    return {"messages": [model_with_tools.invoke([("system", SYSTEM)] + state["messages"])]}
 
 
 def approve_node(state: MessagesState) -> Command[Literal["tools", "llm"]]:
