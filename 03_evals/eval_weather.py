@@ -94,7 +94,7 @@ def run_case(i: int, question: str):
     tool_results = [m.content for m in msgs if m.type == "tool"]
     llm_steps = sum(1 for m in msgs if m.type == "ai")
     return {
-        "answer": msgs[-1].content if isinstance(msgs[-1].content, str) else str(msgs[-1].content),
+        "answer": agent.llm_failover.text_of(msgs[-1].content),  # Gemini replies in parts
         "cities": [tc["args"].get("city", "").lower() for tc in tool_calls],
         "tool_results": tool_results,
         "llm_steps": llm_steps,

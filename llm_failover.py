@@ -28,6 +28,16 @@ def agent_kwargs(model: str) -> dict:
     return {"reasoning_effort": "low"} if "muse-spark" in model else {}  # it always thinks
 
 
+def text_of(content) -> str:
+    """A reply's text. Some models (e.g. Gemini) return a list of parts, not a string."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(p if isinstance(p, str) else p.get("text", "")
+                       for p in content if isinstance(p, (str, dict)))
+    return str(content)
+
+
 def parse_list(env_list: str, env_single: str, default):
     """LIST env var (comma-separated, tried in order) > SINGLE env var (no failover) > default."""
     if os.getenv(env_list):

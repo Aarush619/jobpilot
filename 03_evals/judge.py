@@ -92,5 +92,4 @@ class FailoverJudge:
         return self._fm.primary
 
     def invoke(self, prompt):
-        text = self._fm.invoke(prompt).content
-        return (text if isinstance(text, str) else str(text)), self._fm.last_used
+        return llm_failover.text_of(self._fm.invoke(prompt).content), self._fm.last_used
