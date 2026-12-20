@@ -1,39 +1,64 @@
 [1/4] churn-ds (clear go)
-[2/4] ios-engineer (clear no-go)
 [agent] groq:openai/gpt-oss-120b is out for this run (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
 [judge] groq:qwen/qwen3.8-27b is out for this run (Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_deman). Trying the next model.
-[3/4] ml-infra (clear no-go (shares ML words))
-[4/4] ai-engineer (borderline)
-
-=== RESULTS ===
-#  case           expect  got    score  range   dec ok  in rng  dec judge  step judge 
-1  churn-ds       go      go     92     80-100  ✓       ✓       5          5          
-2  ios-engineer   no-go   no-go  0      0-25    ✓       ✓       5          5          
-3  ml-infra       no-go   no-go  5      5-40    ✓       ✓       5          5          
-4  ai-engineer    either  no-go  45     55-80   ✓       ✗       5          4          
-
-Right decision      : 100%
-Score in range      : 75%
-Decision judge      : 5.00 / 5  (4/4 parsed)
-Score-fit judge     : 4.75 / 5  (4/4 parsed)
-Judge models used   : groq:qwen/qwen3.8-27b x3, google_genai:gemini-flash-latest x5
-  Note: not every grade came from groq:qwen/qwen3.8-27b, so compare runs with care.
-  Out for this run: groq:qwen/qwen3.8-27b (Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_deman)
-Agent models used   : groq:openai/gpt-oss-120b x1, groq:openai/gpt-oss-20b x3
-  Out for this run: groq:openai/gpt-oss-120b (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de)
-
-[churn-ds] decision judge: The assistant correctly identifies the "Go" decision, which matches the reference. The reasoning explicitly lists all the must-have requirements (experience, Python/SQL, A/B testing, presentation) and notes that the nice-to-haves are also covered, accurately reflecting the strong fit described in the reference.
-[churn-ds] step judge    : The score of 92 falls within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and treats the minor lack of specificity in A/B testing context as a small gap rather than a major one, while acknowledging the presence of nice-to-have skills. All claims made in the reason are supported by the resume.
-
-[ios-engineer] decision judge: The assistant correctly identified the decision as no-go and accurately listed all the missing must-have requirements (iOS/Swift experience, SwiftUI/UIKit, shipped apps) as the primary reasons for the rejection.
-[ios-engineer] step judge    : The score of 0 is within the sensible range of 0 to 25, correctly identifies that all core must-have requirements are missing, and perfectly aligns with the justification provided.\nSCORE: 5', 'extras': {'signature': 'EqYHCqMHAVjVB3vWqg7N8uDsW5Ub3Ku0ingPFHcZbTsovq6uVT8QcMw6m7b/l4Ry/lQ/ik4vPq3FPZLSc0pON1dskvPlmMMgxFwGwWNPhOO6IlEslL8cCowaTAmLuSPJEzIGkOy9+kHTGmPMarB+jRbRnkYTeSD/5uWG4UPZ8YASDQ7JodTQcu2b0xXH7QM3yzOaQmVWUL8Tbh0xPvdse0lEewQSczrpxg37ao3SvmIGaynDklaVttp7ch/wlPTqVbbMzYmJP6xaA5pDnJ/1SwxX8yg29hNZD+LIcWJUGwUVDyY1Spv4UKyLeVhLDN3M+pLIVIxWoi9m66HkXGQr7mCtJKWpcWwu/cfiYSrY5crcRecDJajNlp/6rDqkfA1q43iJ7e1qGpmoyQHqcjXHdpsLbBhj+p05e8iptn4RAFmDydusq7n4fn64UoPYlCNI2RX/cgEHRoD9WvMtOi9E07tnB6X8ItifaHUmZdnKO5RqByJNOsDjxI18Ub1T7qkvXrnUCqGlWsjx4qux+/C/9nmyviHOmSYacaIGbZ0/xaIpeRotPIphOcw97TC7cy/Quk1p+1SG1fIhZxjRiwPpAlnlgfzg7NLiwJ1VQUO8jSoKTaCJ07VlWMu36pZmTe9ECzF99q4VOto0cZV/A7DYryfhKMf5VvYacy6rYr8hEtga0ZQtNRe4Y+dXk/+USU3OyXtM2IPb4tu8/80N8V50+TI2FzF5yr+y+X/DZ09ZQNv7Sow6W9W3hVJZ2dBrrkyosDwb1wKRO4EC5CFtdCH0zw4ULpUNryhfpXCatyAZeZyti1SYJxGd8Et2xiNP9OIJD+qCpVwpcCGhVKOpjgT9x32AEGqx0wvFtzqOFWQDG5qAgIidzfU+Qg/YkUJt9Qq21AzNEL62KbiVD7GCgCM98YwwpvAZmxngD6Pd97wi9u11UtNSj6FfuSmMDPvLOjUDvEkHNMIqT0XDmiJJ82UXxPd1W9dCcNdqW0c8ytctN+xYKtPw35Hpb5oK1ryQQlPWamo2Z23u0mtIy5uVRwN6FNQCXYep7kxZMTs+eQ5kQQF4GF5NL6u4+1APDPmupca7Jq537SxV3KgMXnjoNHyAS/ZERvTC3GTKa45F3fDmGjHNqpV13U9FY6O/58E9QY2SDBaKZyJ/Q2gYNo8LVuM+kTpVbnpFLxEnhYnuOOBb18hbHNtKwHx5pvsaqj69X45JyiymSJ0oj572ot+yvc/AuLJYKE2VqXvdPQ=='}}]
-
-[ml-infra] decision judge: The assistant correctly gave a no-go decision and accurately identified all the key missing must-have requirements (years of experience, Kubernetes/GPU clusters, distributed training/CUDA, and Go/C++) while properly noting that the candidate's skills are merely nice-to-haves for this role.\nSCORE: 5", 'extras': {'signature': 'EvgECvUEAVjVB3vxNbCt8f5auhg2JEmrD9c1ZA0IcPayAD247cw24JnAQE4Off968RhwaGGrg2vz7xvwYiWvUHxl8HxTKPNzyfecfMFaS229MQhRAkXoSQVrJSSMa2+/XtDXZWKcdF1WXxa8GmubpAhcZYcNj6TV2rfqQ8tWZt3jqQNMDjWT1Y+mbwalv0e9ubjbVDoWk1TI9TRcjOK6Gdk9M93ADhjlOMCk59S1/2/S2vFbtpfRaV6pJfmlgF88OkZxVy3Q+ZNOLq36ZrQ/ZEOeorJgGq9XDkLfb5++EX39m3Tw14eHfTu2E8rM9kZqU7Acj4SoPn670tRUoF/Ho1K/fpT7+boC7nKvhJh3XbCPre1PGLsvP0A1myMALyiyHiqCRsPPJNbrzWFEaq/MjrgXffL5GUCe1qfuB1WDBLQQUtKPvbAic37aloPmcObBY9rgPNvRB7N5pzviSI3e7LpS6n5WnuWP82QTf1s6fs1GD9TFqyq9DWrZO99BVRsBRyCHD0ZHO6RocIa3WQRtwtXs2WemLwqtWl4p++RaLo4tlyCQ9xNhK4vBX/cveDWC2bMBZXRGN9FCuMMvGR8n++a+C5UosKgMooE5hIYTMJ0BZn8L7zovMQBto0nKFePpIq7gaMGWBT3ImOzhqyPfRerqR+0Qweg6V2w5xFHZ6xQ3H2t7YnyMN6Piwh2+tnsIUDR1IKAn/bMQHxIrjydJvoujowS6DHgvja6g4HGWMUdosxuMqTuBq2fkbi88odZoFqas2MnFv6rAuDkeEWFeNS0FUyScxVE4DWHHFIk5Z07n+f8r7XW+v21KRzniqaYeEC3I6yH1vuWymGQ='}}]
-[ml-infra] step judge    : The score of 5 falls within the sensible range (5 to 40), and the explanation accurately identifies that all must-have infrastructure requirements are missing while correctly categorizing Python and ML as nice-to-haves. The reasoning and score are in complete agreement, with every factual claim supported by the resume.\nSCORE: 5', 'extras': {'signature': 'ErcGCrQGAVjVB3syTWz6PFeFKzs8gpqIfrHihxagVR0vljcgypwCXxB0gVY3j0np8oGmUrfirOtKzh7/TWwCNQmPfqMSYKkKz2eAX1Qmlg2hxR42b0VLL88lxVQJ6ZP3a0Up2KvUddTHaet9DTVGmETRg2rBJDHWm+WcOxiUEW/LI2n6XwLFJL1iW/DW4NCr+Ge5izBN9ALgu8fSrTMUiTPNwpbx+KYlfl4x3uHKjOPDNBg0GbhUFbhv5PoaG/1g5qgEup34q8VDtaA7nFltwd34xqmlmK/6d6MhMuOwWRzAXRVs6CwbQM2HsgofmFw7TDoF/FCYi+dnvL9vyJXgnNEB9DgO6xLAN/aXNwYOuErLMVwBGbxzO35ZHBNRBZkMKKEVbxNGtfN2BfFwQInfEJf3T2QWlZTjXvCY5TJ+DZRL1uuof9H5ozY1yhifOuWslJdDMLdZFQ1d8bTIGWUV+MyFy6rspykoCQScYOFgd1KhiaGCYMGuL3iv7IA7h9UIQPEBL3ri6WW9e+TgzvOy0Y4pg8mBzs39IKTMKNKKbMcH+ECR7Q2MHgN23cq0qghvLzCh+Ljz/84GKwUyBg8o9WEiIvhYmnSCGaGRqJTlz0YRlhXq7nw/STyKD/Ih6ZsFIiIBeA4dX+q+qZ8ynJXGL/ihBfKLetzhTv8RGQuRer68jNhnp66Q7bTGfUUIywVZkVxa6x/W43PRe18qKRnW0vPrK74SqPTZyt8j6y041GiK9oHYNQ2pCUCDWiqZPg4uN7TMiFQtb/6R81QWJgQ/dKPxPcN1dZJuBKiNvzakDi8XDlicuu7AocySk6egA9vntCggpEUoqKZk9IQarWxLQm3+5NDKgfz7NdPI+4i12dVrjWSoe+0V1HA8p8F5EDDUYN0P5BqGBgQgqZm02meRAnxrNYoUBoFFxenOH8jsv4HIMa7YMbuCge6WAM61mYwKJEzfHo52OrMmlun6bl4IvNg9sEroB6vEOxl6R8p/+260u3FPBFVbbya7C0Nn3njLwyr2yCyTXV6RwhUIoEPyx53FtnmF8FGAM2d7wwD2MUd9lwcVb02z6BMJwaWytr89MCIqJyvSQCLybw=='}}]
-
-[ai-engineer] decision judge: The assistant makes a defensible decision for this borderline case and accurately identifies all the key met must-haves (years of experience, Python/SQL, RAG chatbot) and missing must-haves (agentic workflows, LLM evaluation, AWS deployment) while correctly treating healthcare as a nice-to-have.\nSCORE: 5', 'extras': {'signature': 'Eq4GCqsGAVjVB3twJdVh65AVpQsLiHmk6Y4nOHc301uHjMvMcTceS6b5x2oO8ztBBOcaSZG3cnXypm/PuRlFa5YZfWtn+R3SX3nvw5QQO3H0YlOeGewmurbhJ3lhVd9/unvdcVQSsQ9ggXjIfD+k6zFMDKXM7VdbiKKp11POLncZhn1JEsWCJEfCCMWZVEWM+7F3gdF0Xxd66AeraLAFTMGiU/5Ei+iu3bch8btnmfzZK68UvwqT6QtL4VFitjT01KtLwK3N5YqZeD2VIY0hxa1Seha9HsRO5DuO2OEFBYlpIV5KZHcKADWMFyJ6HEClNO1o/ZRyvxC6TC5yFrYqiJrhAJtnF3srTTlAf1+67qavGTC8jsXOXTeJMqexP+VKrxs455/50B8EgR9GcmhDFIha0ukXY7y9rFDN15VCt0cyX+fSXcc6GAlI9ojp/dvb+X3HeWOzrDH3As2mUmWqXviSTPWXqmG1kNQt2SeEeAbd1qbOMfwp+yyLJZXS9LnxqqjY/JTZaJ23SypY5gXJC2Eb8YuqnsRU59RpZYaveToKRi+gcS2pHbOoETYfRDLz9b4JE9+4N0bbkX+BY7+hZpAzHwVPU2e7cEOBoP9KcX5kkznhyPzOTWmgsFz/4J5uxBEaOi+w2KG4pirG8RTKjx933UB8GZ809DhoqC4BKyz1dFDlQ03Y6FXy/vt6ok/47fIyFS/2IDAJGi5tB0dp7dyAUJwGOSon2tues2hSkf2rBSEdN1VeshnUi5FI8AuiG6atKCycxke3Qv/sZyQjKaR+1kI9ruAG4d+OsbErm431BG11BQ1+DUQWdspPYZTiOZurrdg1qKl1T0rgfR5fVxn3uy5w3H+bHxPXFSv0Bpf7mitywuWzEnvTkpBZkUAv5OlrfsY6JH9J8DUMsWjBuiZPpNzBW59T4Bp9zfvKIyYh9J/vSMNs9DSFC22TJx0+g6/zbPm3SCKMMMz7jYhaYMk1/Rya4nKNX6ZXucVc6xbyfQBx9rTepprcrYEzEi/jH8BSR7OniOyDqoV7+lZEbhyNrKx7+jTpeEVwgVKl663ILrmN1SsiajVYpTwae/Fvbw=='}}]
-[ai-engineer] step judge    : The score of 45 is within 10 points of the sensible range (55–80), and the reasoning accurately identifies the candidate's strengths and missing must-haves while weighting the nice-to-have appropriately.\nSCORE: 4", 'extras': {'signature': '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'}}]
-
-Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_results.json
-
-Saved this run's answers to human_labels.json with empty labels, ready for hand labelling.
+[judge] google_genai:gemini-flash-latest busy for this call (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ). Trying the next model.
+Traceback (most recent call last):
+  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 314, in <module>
+    row[name], row[name + "_reasoning"], row[name + "_model"] = fn(case, run)
+                                                                ^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 257, in judge_score_fit
+    return ask_judge(SCORE_FIT_RUBRIC.format(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 170, in ask_judge
+    text, used = judge.invoke(prompt)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/03_evals/judge.py", line 95, in invoke
+    return llm_failover.text_of(self._fm.invoke(prompt).content), self._fm.last_used
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/llm_failover.py", line 136, in invoke
+    return self._invoke(None, None, value, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/llm_failover.py", line 149, in _invoke
+    reply = client.invoke(value, *args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 581, in invoke
+    self.generate_prompt(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2099, in generate_prompt
+    return self.generate(prompt_messages, stop=stop, callbacks=callbacks, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1839, in generate
+    self._generate_with_cache(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2256, in _generate_with_cache
+    result = self._generate(
+             ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 882, in _generate
+    response = self.completion_with_retry(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 776, in completion_with_retry
+    return _completion_with_retry(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 331, in wrapped_f
+    return copy(f, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 393, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 773, in _completion_with_retry
+    _raise_on_error(response)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 291, in _raise_on_error
+    raise _status_error_type(response.status_code)(
+httpx.HTTPStatusError: Error response 402 while fetching https://api.mistral.ai/v1/chat/completions: {"object":"error","message":"You need a subscription to access this API.","type":"billing_no_api_budget_configured","param":null,"code":"2314","raw_status_code":402}
