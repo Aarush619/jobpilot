@@ -45,7 +45,7 @@ SYSTEM = (
     "If the user asks about any other day, say you can only check today's weather, "
     "and never present today's forecast as the forecast for that day. "
     "Match certainty to the numbers: below a 50% chance of rain, say rain is possible, "
-    "not 'yes'. Reply in the same language AND script the user wrote in "
+    "not 'yes'. Reply in the same language AND script the user wrote in. "
     "Example: the question 'Pune mein aaj baarish hogi kya?' is Hinglish in English "
     "letters, so reply like 'Haan, Pune mein aaj baarish ke 80% chances hain.' "
     "and NOT in Devanagari script."

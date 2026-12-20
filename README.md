@@ -82,12 +82,31 @@ Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay i
 | 1 | Baseline | 88% | 4.00 | 3/3 | 0/3 |
 | 2 | Agent system prompt ("tool covers today only") + clearer rubric | **100%** | **5.00** | 3/3 | 0/3 |
 | 3 | Harder set (12 cases): typo, Hinglish, two cities, today+tomorrow, vague, prompt injection; reference-guided judge | 100% | 4.92 | 3/3 | 0/3 |
+| 4 | Human-label rules (certainty, script) added to agent + judge | 100% | 4.50 | 3/3 | 0/3 |
+| 5 | Fix regression: "general assistant", concrete Hinglish example | 100% | **5.00** | 3/3 | 0/3 |
 
 **What run 1 found:**
 - **An agent failure:** asked about *next week*, the agent called the today-only tool and presented today's forecast as next week's. The tool's docstring alone wasn't enough; a system prompt fixed it.
 - **A judge failure:** the judge missed that error (it gave 3, for the wrong reason) and marked down harmless advice like "take an umbrella" as "unsupported". The rubric was ambiguous. After it was fixed to check the time frame first and allow common-sense advice, the scores matched what a human would give.
 
 **What run 3 found:** the agent handled every hard case, including resisting the injection and asking which city for "Should I go out?". The one 4/5 is a judge subtlety worth noting: asked "Is it going to rain in Bangalore?", the agent answered **"Yes"** at only 40%. That's arguably misleading, but the judge marked it down for leaving out "cloudy" and didn't comment on the "Yes". Judges can be right about the score and wrong about the reason, which is why the next step is calibrating against hand labels.
+
+**Run 4 found a regression I introduced:** the run-2 prompt began "You are a weather assistant", and the agent started refusing "What is 2 + 2?". The newly calibrated judge correctly gave it 1/5. The abstract "match the user's script" rule was also ignored (Hinglish still got a Devanagari reply). Run 5 fixed both: "general assistant", plus one concrete Hinglish example in the prompt.
+
+### Judge calibration (`03_evals/calibrate_judge.py`)
+
+12 answers from run 3 were labelled good/bad by hand (`human_labels.json`). Two were bad: #2 said **"Yes"** to a 40% chance of rain, and #7 answered a Hinglish question in Devanagari. The script re-grades **the same labelled answers**, so any change comes from the judge, not from the agent.
+
+| Judge version | Agreement | Bad caught | False alarms | Cohen's κ |
+|---|---|---|---|---|
+| Before, "good" = score ≥ 4 | 10/12 (83%) | 0/2 | 0 | **0.00** |
+| Before, "good" = score 5 | 11/12 (92%) | 1/2 | 0 | 0.62 |
+| After adding certainty + script rules, "good" = score 5 | **12/12** | **2/2** | 0 | **1.00** |
+
+Lessons:
+- **Raw agreement misleads with imbalanced labels.** At ≥ 4, the judge agreed 83% of the time while catching *zero* bad answers. That's exactly what "always say good" scores. Cohen's κ = 0.00 exposes it.
+- **Where you put the pass mark matters** as much as the rubric.
+- **Caveat: this is overfit.** The rules were written from these same 12 labels, so κ = 1.00 is optimistic. The honest next step is a fresh, held-out set of labels. Likewise, the agent's Hinglish answer now copies the prompt's example almost word for word, so new Hinglish questions are needed to test it properly.
 
 ## Running evals on GitHub (no Codespace needed)
 
