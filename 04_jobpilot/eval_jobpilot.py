@@ -136,11 +136,13 @@ What we are looking for
 # ---------- 1. Run JobPilot on one case ----------
 def run_case(case):
     config, handler = jp.run_config(f"eval-jobpilot-{case['id']}", tags=["eval", "step-04"])
+    before = len(jp.model.used)
     try:
         state = jp.graph.invoke({"resume": RESUME, "job_description": case["jd"]}, config)
-    except Exception as err:  # noqa: BLE001 - e.g. the agent's daily quota; record it and go on
+    except Exception as err:  # noqa: BLE001 - e.g. every agent model out of quota; record it and go on
         return {"agent_error": f"{type(err).__name__}: {str(err).splitlines()[0][:300]}"}
     return {
+        "agent_models": list(dict.fromkeys(jp.model.used[before:])),  # which model(s) answered
         "gaps": state.get("gaps", []),
         "fit_score": state.get("fit_score"),
         "fit_reason": state.get("fit_reason", ""),
@@ -346,6 +348,14 @@ if __name__ == "__main__":
             print(f"  Note: not every grade came from {JUDGE_MODEL}, so compare runs with care.")
     if judge.dead:
         print("  Out for this run: " + "; ".join(f"{m} ({why})" for m, why in judge.dead.items()))
+    agent_used = {}
+    for r in graded:
+        for m in r.get("agent_models", []):
+            agent_used[m] = agent_used.get(m, 0) + 1
+    if agent_used:
+        print("Agent models used   : " + ", ".join(f"{m} x{c}" for m, c in agent_used.items()))
+    if jp.model.dead:
+        print("  Out for this run: " + "; ".join(f"{m} ({why})" for m, why in jp.model.dead.items()))
 
     for r in rows:
         if "agent_error" not in r:

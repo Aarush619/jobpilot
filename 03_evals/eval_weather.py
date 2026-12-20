@@ -276,12 +276,12 @@ if __name__ == "__main__":
     pct = lambda key: 100 * sum(r[key] for r in rows) / n
     print("\n=== RESULTS ===")
     short = lambda m: (m or "none").split(":", 1)[-1].split("/")[-1]
-    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}{'agent':<16}{'graded by':<25}question")
+    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}{'agent':<26}{'graded by':<25}question")
     for i, r in enumerate(rows):
         ok = lambda b: "✓" if b else "✗"
         print(f"{i + 1:<3}{ok(r['right_tool']):<6}{ok(r['right_args']):<6}"
               f"{ok(r['efficient']):<5}{str(r['judge_score'] or '-'):<7}"
-              f"{'+'.join(short(m) for m in r['agent_models']) or '-':<16}"
+              f"{'+'.join(short(m) for m in r['agent_models']) or '-':<26}"
               f"{short(r['judge_model']):<25}{r['q']}")
 
     print(f"\nRight tool decision : {pct('right_tool'):.0f}%")

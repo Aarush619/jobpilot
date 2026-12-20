@@ -40,23 +40,19 @@ tools = [get_weather]
 # ---------- 2. The model, told which tools it may ask for ----------
 # Free models have daily limits, so the agent has an ordered list of candidates and moves
 # to the next one by itself when one is out (shared code in llm_failover.py).
-# Qwen is left out on purpose: it's the eval's judge, and it breaks tool-call output.
-DEFAULT_MODELS = [
-    "groq:openai/gpt-oss-120b",          # first choice
-    "groq:openai/gpt-oss-20b",           # same family, smaller, its own daily quota
-    "google_genai:gemini-flash-latest",  # only if GOOGLE_API_KEY is set
-    "groq:meta-models/muse-spark-open",  # only once its terms are accepted in the Groq console
-]
-
 _spec = importlib.util.spec_from_file_location(
     "llm_failover", Path(__file__).resolve().parent.parent / "llm_failover.py")
 llm_failover = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(llm_failover)
 
 
+# GPT-OSS 120B, then GPT-OSS 20B, then Gemini and Muse Spark if they're available to you.
+DEFAULT_MODELS = llm_failover.DEFAULT_AGENT_MODELS
+
+
 def make_model(name, rate_limiter=None):
-    kwargs = {"reasoning_effort": "low"} if "muse-spark" in name else {}  # it always thinks
-    return init_chat_model(name, rate_limiter=rate_limiter, **kwargs).bind_tools(tools)
+    return init_chat_model(name, rate_limiter=rate_limiter,
+                           **llm_failover.agent_kwargs(name)).bind_tools(tools)
 
 
 # MODELS (a list) > MODEL (exactly one, no failover) > DEFAULT_MODELS.

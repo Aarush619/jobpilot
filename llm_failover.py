@@ -12,6 +12,20 @@ Folders here start with a digit, so scripts load this file by path:
 
 import os
 
+# The agents' default list (step 01 weather agent and step 04 JobPilot).
+# Qwen is left out on purpose: it's the evals' judge, and it breaks tool-call output.
+DEFAULT_AGENT_MODELS = [
+    "groq:openai/gpt-oss-120b",          # first choice
+    "groq:openai/gpt-oss-20b",           # same family, smaller, its own daily quota
+    "google_genai:gemini-flash-latest",  # only if GOOGLE_API_KEY is set
+    "groq:meta-models/muse-spark-open",  # only once its terms are accepted in the Groq console
+]
+
+
+def agent_kwargs(model: str) -> dict:
+    """Extra settings an agent model needs."""
+    return {"reasoning_effort": "low"} if "muse-spark" in model else {}  # it always thinks
+
 
 def parse_list(env_list: str, env_single: str, default):
     """LIST env var (comma-separated, tried in order) > SINGLE env var (no failover) > default."""
@@ -91,15 +105,30 @@ class FailoverModel:
         problems.append(f"{model}: {reason}")
         self.log(f"[{self.name}] {model} is out for this run ({reason}). Trying the next model.")
 
+    def with_structured_output(self, schema, **kwargs):
+        """Like a chat model's with_structured_output, with failover kept."""
+        key = ("structured", schema, repr(sorted(kwargs.items())))
+        return _View(self, key, lambda base: base.with_structured_output(schema, **kwargs))
+
+    def _client(self, model, key=None, build=None):
+        if (model, None) not in self._clients:
+            self._clients[(model, None)] = self._make(model, self.rate_limiter)
+        if key is None:
+            return self._clients[(model, None)]
+        if (model, key) not in self._clients:
+            self._clients[(model, key)] = build(self._clients[(model, None)])
+        return self._clients[(model, key)]
+
     def invoke(self, value, *args, **kwargs):
+        return self._invoke(None, None, value, *args, **kwargs)
+
+    def _invoke(self, key, build, value, *args, **kwargs):
         problems = []
         for model in self.models:
             if model in self.dead:
                 continue
             try:
-                if model not in self._clients:
-                    self._clients[model] = self._make(model, self.rate_limiter)
-                client = self._clients[model]
+                client = self._client(model, key, build)
             except Exception as err:  # noqa: BLE001 - e.g. a setting this model doesn't take
                 self._out(model, f"could not set up: {str(err).splitlines()[0][:120]}", problems)
                 continue
@@ -124,3 +153,13 @@ class FailoverModel:
             self.used.append(model)
             return reply
         raise AllModelsUnavailable("; ".join(problems) or f"every {self.name} model is out for this run")
+
+
+class _View:
+    """model.with_structured_output(Form): same candidates, same dead list, new output shape."""
+
+    def __init__(self, parent, key, build):
+        self._parent, self._key, self._build = parent, key, build
+
+    def invoke(self, value, *args, **kwargs):
+        return self._parent._invoke(self._key, self._build, value, *args, **kwargs)

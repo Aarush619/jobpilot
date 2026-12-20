@@ -27,7 +27,7 @@ python 01_weather_agent/weather_agent.py
 MODEL="google_genai:gemini-flash-latest" python 01_weather_agent/weather_agent.py
 ```
 
-**Model failover.** Free models have daily limits (Groq: 100 requests a day per model). The weather agent and the eval judge each keep an ordered list of free models (`llm_failover.py`). When one is out of daily quota, not available on your account, or retired, they move to the next one by themselves and skip it for the rest of the run. The agent's list is GPT-OSS 120B, then GPT-OSS 20B, then Gemini (only with `GOOGLE_API_KEY`), then Muse Spark (only once its terms are accepted in the Groq console). Set `MODELS` to your own comma-separated list, or `MODEL` for exactly one model with no failover. Steps 02 and 04 still use a single model.
+**Model failover.** Free models have daily limits (Groq: 100 requests a day per model). The weather agent, JobPilot (step 04) and the eval judge each keep an ordered list of free models (`llm_failover.py`). When one is out of daily quota, not available on your account, or retired, they move to the next one by themselves and skip it for the rest of the run. The agent's list is GPT-OSS 120B, then GPT-OSS 20B, then Gemini (only with `GOOGLE_API_KEY`), then Muse Spark (only once its terms are accepted in the Groq console). Set `MODELS` to your own comma-separated list, or `MODEL` for exactly one model with no failover. Step 02 still uses a single model.
 
 ## 01 · Weather agent
 

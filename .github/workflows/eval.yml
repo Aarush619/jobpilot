@@ -87,4 +87,6 @@ jobs:
           git config user.email "eval-bot@users.noreply.github.com"
           git add 03_evals/last_run.txt 03_evals/results.json 03_evals/last_calibration.txt 03_evals/calibration.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Eval results [skip ci]"
+          # the JobPilot eval may have pushed meanwhile, so catch up first
+          git pull --rebase || true
           git push || true

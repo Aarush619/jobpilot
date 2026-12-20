@@ -12,6 +12,7 @@ on:
       - "04_jobpilot/*.py"
       - "04_jobpilot/*.txt"
       - "03_evals/judge.py"
+      - "llm_failover.py"
       - "requirements.txt"
   workflow_dispatch:
 

@@ -27,6 +27,7 @@ Tip:   keep your real resume out of git, e.g. in 04_jobpilot/private/ (ignored b
 """
 
 import argparse
+import importlib.util
 import os
 import re
 from pathlib import Path
@@ -55,10 +56,23 @@ class JobState(TypedDict, total=False):
 
 
 # ---------- 2. The model, plus the "forms" it fills in ----------
-model = init_chat_model(
-    os.getenv("MODEL", "groq:openai/gpt-oss-120b"),
-    temperature=0,
-    # Groq's free tier allows only a few requests a minute.
+# Free models have daily limits, so JobPilot has an ordered list of candidate models
+# (GPT-OSS 120B first) and moves to the next one by itself when one is out. The shared
+# code is in llm_failover.py. MODELS (a list) > MODEL (exactly one, no failover) > default.
+_spec = importlib.util.spec_from_file_location("llm_failover", HERE.parent / "llm_failover.py")
+llm_failover = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(llm_failover)
+
+
+def make_model(name, rate_limiter=None):
+    return init_chat_model(name, temperature=0, rate_limiter=rate_limiter,
+                           **llm_failover.agent_kwargs(name))
+
+
+model = llm_failover.FailoverModel(
+    llm_failover.parse_list("MODELS", "MODEL", llm_failover.DEFAULT_AGENT_MODELS), make_model,
+    name="agent",
+    # Groq's free tier allows only a few requests a minute (shared by every candidate).
     rate_limiter=InMemoryRateLimiter(requests_per_second=float(os.getenv("AGENT_RPS", "0.4"))),
 )
 
