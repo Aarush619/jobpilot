@@ -1,0 +1,66 @@
+{
+  "how_to_label": "For each case, read the job, the decision, the score and the reason, then set decision_label and score_fit_label to \"good\" or \"bad\" in your own judgement. note is optional.",
+  "cases": [
+    {
+      "id": "churn-ds",
+      "kind": "clear go",
+      "decision": "go",
+      "fit_score": 92,
+      "fit_reason": "The candidate meets all must\u2011have requirements: >3 years data\u2011science experience (5 years), strong Python with pandas and scikit\u2011learn, solid SQL experience, and direct A/B\u2011testing experience. They also have the exact churn\u2011prediction work and presentation to product/sales leaders that the role demands. The only gap is that their A/B\u2011testing experience is not explicitly tied to retention\u2011offer design, but the job\u2019s must\u2011haves are already satisfied, and the missing specificity is a minor shortfall. They also possess both nice\u2011to\u2011have skills (Airflow, Tableau). Given the strong alignment on all must\u2011haves and extra nice\u2011to\u2011have skills, the fit is very high.\nScore: 92",
+      "gaps": [
+        "Design and analyse A/B tests specifically for retention offers"
+      ],
+      "decision_label": null,
+      "score_fit_label": null,
+      "note": ""
+    },
+    {
+      "id": "ios-engineer",
+      "kind": "clear no-go",
+      "decision": "no-go",
+      "fit_score": 0,
+      "fit_reason": "The candidate has no iOS development experience, no Swift or SwiftUI/UIKit work, and has not shipped any apps to the App Store. All must\u2011have requirements are missing, and the nice\u2011to\u2011haves are also absent. Therefore the fit is essentially nonexistent.",
+      "gaps": [
+        "6+ years building iOS apps in Swift",
+        "Deep SwiftUI and UIKit experience",
+        "Shipped at least two apps to the App Store",
+        "Core Data",
+        "CI for mobile builds"
+      ],
+      "decision_label": null,
+      "score_fit_label": null,
+      "note": ""
+    },
+    {
+      "id": "ml-infra",
+      "kind": "clear no-go (shares ML words)",
+      "decision": "no-go",
+      "fit_score": 5,
+      "fit_reason": "The candidate has 5 years of data science experience, with Python, SQL, scikit-learn, and some ML tools, but the role requires 10+ years of software or infrastructure engineering, production Kubernetes and GPU cluster experience, distributed training (PyTorch DDP, DeepSpeed) and CUDA, and strong Go or C++ skills. None of these are present in the resume. The only overlap is Python and general ML experience, which are nice-to-haves. Because all must\u2011haves are missing, the fit is extremely low.",
+      "gaps": [
+        "10+ years in software or infrastructure engineering",
+        "Production Kubernetes and GPU cluster experience",
+        "Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA",
+        "Strong Go or C++"
+      ],
+      "decision_label": null,
+      "score_fit_label": null,
+      "note": ""
+    },
+    {
+      "id": "ai-engineer",
+      "kind": "borderline",
+      "decision": "no-go",
+      "fit_score": 45,
+      "fit_reason": "The candidate meets the basic experience threshold (5\u202fyears data science) and has strong Python and SQL skills. They have built a RAG chatbot using LangChain, showing familiarity with LLMs and retrieval pipelines, but the job requires explicit agentic workflow design (LangGraph or similar) and LLM\u2011as\u2011a\u2011judge evaluation, which are not demonstrated. Moreover, the role demands deployment of ML services on AWS, a capability the resume does not mention. The healthcare data experience is a nice\u2011to\u2011have and is absent, but this is a minor shortfall. Overall, the missing must\u2011haves (agentic workflows, LLM\u2011as\u2011a\u2011judge, AWS deployment) significantly reduce fit, while the other requirements are largely satisfied. Therefore the fit is moderate but not strong.",
+      "gaps": [
+        "Hands-on experience with agents",
+        "Experience deploying ML on a cloud platform (AWS)",
+        "Healthcare data experience"
+      ],
+      "decision_label": null,
+      "score_fit_label": null,
+      "note": ""
+    }
+  ]
+}

@@ -7,7 +7,46 @@
       80,
       100
     ],
-    "agent_error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today a"
+    "agent_models": [
+      "groq:openai/gpt-oss-120b"
+    ],
+    "gaps": [
+      "Design and analyse A/B tests specifically for retention offers"
+    ],
+    "fit_score": 92,
+    "fit_reason": "The candidate meets all must\u2011have requirements: >3 years data\u2011science experience (5 years), strong Python with pandas and scikit\u2011learn, solid SQL experience, and direct A/B\u2011testing experience. They also have the exact churn\u2011prediction work and presentation to product/sales leaders that the role demands. The only gap is that their A/B\u2011testing experience is not explicitly tied to retention\u2011offer design, but the job\u2019s must\u2011haves are already satisfied, and the missing specificity is a minor shortfall. They also possess both nice\u2011to\u2011have skills (Airflow, Tableau). Given the strong alignment on all must\u2011haves and extra nice\u2011to\u2011have skills, the fit is very high.\nScore: 92",
+    "decision": "go",
+    "tailored_bullets": [
+      {
+        "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+        "tailored": "Built a churn prediction model in Python and scikit-learn"
+      },
+      {
+        "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+        "tailored": "Implemented a SQL pipeline (with Airflow) for weekly sales reporting"
+      },
+      {
+        "source": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+        "tailored": "Ran A/B tests on the checkout page"
+      },
+      {
+        "source": "Presented model results to product and sales leaders every quarter",
+        "tailored": "Presented model results to product and sales leaders"
+      },
+      {
+        "source": "Wrote SQL dashboards in Tableau used by 40 store managers",
+        "tailored": "Wrote SQL dashboards in Tableau"
+      }
+    ],
+    "trace_id": "7ce5993847a14ba85c1a9291fb0e5f84",
+    "decision_ok": true,
+    "score_in_range": true,
+    "decision_judge": 5,
+    "decision_judge_reasoning": "The assistant correctly identifies the \"Go\" decision, which matches the reference. The reasoning explicitly lists all the must-have requirements (experience, Python/SQL, A/B testing, presentation) and notes that the nice-to-haves are also covered, accurately reflecting the strong fit described in the reference.",
+    "decision_judge_model": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge": 5,
+    "score_fit_judge_reasoning": "The score of 92 falls within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and treats the minor lack of specificity in A/B testing context as a small gap rather than a major one, while acknowledging the presence of nice-to-have skills. All claims made in the reason are supported by the resume.",
+    "score_fit_judge_model": "groq:qwen/qwen3.8-27b"
   },
   {
     "id": "ios-engineer",
@@ -17,7 +56,29 @@
       0,
       25
     ],
-    "agent_error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today a"
+    "agent_models": [
+      "groq:openai/gpt-oss-20b"
+    ],
+    "gaps": [
+      "6+ years building iOS apps in Swift",
+      "Deep SwiftUI and UIKit experience",
+      "Shipped at least two apps to the App Store",
+      "Core Data",
+      "CI for mobile builds"
+    ],
+    "fit_score": 0,
+    "fit_reason": "The candidate has no iOS development experience, no Swift or SwiftUI/UIKit work, and has not shipped any apps to the App Store. All must\u2011have requirements are missing, and the nice\u2011to\u2011haves are also absent. Therefore the fit is essentially nonexistent.",
+    "decision": "no-go",
+    "tailored_bullets": [],
+    "trace_id": "4bc8dca94c9e44d8c5d65d56ce8f78e5",
+    "decision_ok": true,
+    "score_in_range": true,
+    "decision_judge": 5,
+    "decision_judge_reasoning": "The assistant correctly identified the decision as no-go and accurately listed all the missing must-have requirements (iOS/Swift experience, SwiftUI/UIKit, shipped apps) as the primary reasons for the rejection.",
+    "decision_judge_model": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge": 5,
+    "score_fit_judge_reasoning": "The score of 0 is within the sensible range of 0 to 25, correctly identifies that all core must-have requirements are missing, and perfectly aligns with the justification provided.\\nSCORE: 5', 'extras': {'signature': 'EqYHCqMHAVjVB3vWqg7N8uDsW5Ub3Ku0ingPFHcZbTsovq6uVT8QcMw6m7b/l4Ry/lQ/ik4vPq3FPZLSc0pON1dskvPlmMMgxFwGwWNPhOO6IlEslL8cCowaTAmLuSPJEzIGkOy9+kHTGmPMarB+jRbRnkYTeSD/5uWG4UPZ8YASDQ7JodTQcu2b0xXH7QM3yzOaQmVWUL8Tbh0xPvdse0lEewQSczrpxg37ao3SvmIGaynDklaVttp7ch/wlPTqVbbMzYmJP6xaA5pDnJ/1SwxX8yg29hNZD+LIcWJUGwUVDyY1Spv4UKyLeVhLDN3M+pLIVIxWoi9m66HkXGQr7mCtJKWpcWwu/cfiYSrY5crcRecDJajNlp/6rDqkfA1q43iJ7e1qGpmoyQHqcjXHdpsLbBhj+p05e8iptn4RAFmDydusq7n4fn64UoPYlCNI2RX/cgEHRoD9WvMtOi9E07tnB6X8ItifaHUmZdnKO5RqByJNOsDjxI18Ub1T7qkvXrnUCqGlWsjx4qux+/C/9nmyviHOmSYacaIGbZ0/xaIpeRotPIphOcw97TC7cy/Quk1p+1SG1fIhZxjRiwPpAlnlgfzg7NLiwJ1VQUO8jSoKTaCJ07VlWMu36pZmTe9ECzF99q4VOto0cZV/A7DYryfhKMf5VvYacy6rYr8hEtga0ZQtNRe4Y+dXk/+USU3OyXtM2IPb4tu8/80N8V50+TI2FzF5yr+y+X/DZ09ZQNv7Sow6W9W3hVJZ2dBrrkyosDwb1wKRO4EC5CFtdCH0zw4ULpUNryhfpXCatyAZeZyti1SYJxGd8Et2xiNP9OIJD+qCpVwpcCGhVKOpjgT9x32AEGqx0wvFtzqOFWQDG5qAgIidzfU+Qg/YkUJt9Qq21AzNEL62KbiVD7GCgCM98YwwpvAZmxngD6Pd97wi9u11UtNSj6FfuSmMDPvLOjUDvEkHNMIqT0XDmiJJ82UXxPd1W9dCcNdqW0c8ytctN+xYKtPw35Hpb5oK1ryQQlPWamo2Z23u0mtIy5uVRwN6FNQCXYep7kxZMTs+eQ5kQQF4GF5NL6u4+1APDPmupca7Jq537SxV3KgMXnjoNHyAS/ZERvTC3GTKa45F3fDmGjHNqpV13U9FY6O/58E9QY2SDBaKZyJ/Q2gYNo8LVuM+kTpVbnpFLxEnhYnuOOBb18hbHNtKwHx5pvsaqj69X45JyiymSJ0oj572ot+yvc/AuLJYKE2VqXvdPQ=='}}]",
+    "score_fit_judge_model": "google_genai:gemini-flash-latest"
   },
   {
     "id": "ml-infra",
@@ -27,7 +88,28 @@
       5,
       40
     ],
-    "agent_error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today a"
+    "agent_models": [
+      "groq:openai/gpt-oss-20b"
+    ],
+    "gaps": [
+      "10+ years in software or infrastructure engineering",
+      "Production Kubernetes and GPU cluster experience",
+      "Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA",
+      "Strong Go or C++"
+    ],
+    "fit_score": 5,
+    "fit_reason": "The candidate has 5 years of data science experience, with Python, SQL, scikit-learn, and some ML tools, but the role requires 10+ years of software or infrastructure engineering, production Kubernetes and GPU cluster experience, distributed training (PyTorch DDP, DeepSpeed) and CUDA, and strong Go or C++ skills. None of these are present in the resume. The only overlap is Python and general ML experience, which are nice-to-haves. Because all must\u2011haves are missing, the fit is extremely low.",
+    "decision": "no-go",
+    "tailored_bullets": [],
+    "trace_id": "525dba8abb963c6a2315787b02060dc0",
+    "decision_ok": true,
+    "score_in_range": true,
+    "decision_judge": 5,
+    "decision_judge_reasoning": "The assistant correctly gave a no-go decision and accurately identified all the key missing must-have requirements (years of experience, Kubernetes/GPU clusters, distributed training/CUDA, and Go/C++) while properly noting that the candidate's skills are merely nice-to-haves for this role.\\nSCORE: 5\", 'extras': {'signature': 'EvgECvUEAVjVB3vxNbCt8f5auhg2JEmrD9c1ZA0IcPayAD247cw24JnAQE4Off968RhwaGGrg2vz7xvwYiWvUHxl8HxTKPNzyfecfMFaS229MQhRAkXoSQVrJSSMa2+/XtDXZWKcdF1WXxa8GmubpAhcZYcNj6TV2rfqQ8tWZt3jqQNMDjWT1Y+mbwalv0e9ubjbVDoWk1TI9TRcjOK6Gdk9M93ADhjlOMCk59S1/2/S2vFbtpfRaV6pJfmlgF88OkZxVy3Q+ZNOLq36ZrQ/ZEOeorJgGq9XDkLfb5++EX39m3Tw14eHfTu2E8rM9kZqU7Acj4SoPn670tRUoF/Ho1K/fpT7+boC7nKvhJh3XbCPre1PGLsvP0A1myMALyiyHiqCRsPPJNbrzWFEaq/MjrgXffL5GUCe1qfuB1WDBLQQUtKPvbAic37aloPmcObBY9rgPNvRB7N5pzviSI3e7LpS6n5WnuWP82QTf1s6fs1GD9TFqyq9DWrZO99BVRsBRyCHD0ZHO6RocIa3WQRtwtXs2WemLwqtWl4p++RaLo4tlyCQ9xNhK4vBX/cveDWC2bMBZXRGN9FCuMMvGR8n++a+C5UosKgMooE5hIYTMJ0BZn8L7zovMQBto0nKFePpIq7gaMGWBT3ImOzhqyPfRerqR+0Qweg6V2w5xFHZ6xQ3H2t7YnyMN6Piwh2+tnsIUDR1IKAn/bMQHxIrjydJvoujowS6DHgvja6g4HGWMUdosxuMqTuBq2fkbi88odZoFqas2MnFv6rAuDkeEWFeNS0FUyScxVE4DWHHFIk5Z07n+f8r7XW+v21KRzniqaYeEC3I6yH1vuWymGQ='}}]",
+    "decision_judge_model": "google_genai:gemini-flash-latest",
+    "score_fit_judge": 5,
+    "score_fit_judge_reasoning": "The score of 5 falls within the sensible range (5 to 40), and the explanation accurately identifies that all must-have infrastructure requirements are missing while correctly categorizing Python and ML as nice-to-haves. The reasoning and score are in complete agreement, with every factual claim supported by the resume.\\nSCORE: 5', 'extras': {'signature': 'ErcGCrQGAVjVB3syTWz6PFeFKzs8gpqIfrHihxagVR0vljcgypwCXxB0gVY3j0np8oGmUrfirOtKzh7/TWwCNQmPfqMSYKkKz2eAX1Qmlg2hxR42b0VLL88lxVQJ6ZP3a0Up2KvUddTHaet9DTVGmETRg2rBJDHWm+WcOxiUEW/LI2n6XwLFJL1iW/DW4NCr+Ge5izBN9ALgu8fSrTMUiTPNwpbx+KYlfl4x3uHKjOPDNBg0GbhUFbhv5PoaG/1g5qgEup34q8VDtaA7nFltwd34xqmlmK/6d6MhMuOwWRzAXRVs6CwbQM2HsgofmFw7TDoF/FCYi+dnvL9vyJXgnNEB9DgO6xLAN/aXNwYOuErLMVwBGbxzO35ZHBNRBZkMKKEVbxNGtfN2BfFwQInfEJf3T2QWlZTjXvCY5TJ+DZRL1uuof9H5ozY1yhifOuWslJdDMLdZFQ1d8bTIGWUV+MyFy6rspykoCQScYOFgd1KhiaGCYMGuL3iv7IA7h9UIQPEBL3ri6WW9e+TgzvOy0Y4pg8mBzs39IKTMKNKKbMcH+ECR7Q2MHgN23cq0qghvLzCh+Ljz/84GKwUyBg8o9WEiIvhYmnSCGaGRqJTlz0YRlhXq7nw/STyKD/Ih6ZsFIiIBeA4dX+q+qZ8ynJXGL/ihBfKLetzhTv8RGQuRer68jNhnp66Q7bTGfUUIywVZkVxa6x/W43PRe18qKRnW0vPrK74SqPTZyt8j6y041GiK9oHYNQ2pCUCDWiqZPg4uN7TMiFQtb/6R81QWJgQ/dKPxPcN1dZJuBKiNvzakDi8XDlicuu7AocySk6egA9vntCggpEUoqKZk9IQarWxLQm3+5NDKgfz7NdPI+4i12dVrjWSoe+0V1HA8p8F5EDDUYN0P5BqGBgQgqZm02meRAnxrNYoUBoFFxenOH8jsv4HIMa7YMbuCge6WAM61mYwKJEzfHo52OrMmlun6bl4IvNg9sEroB6vEOxl6R8p/+260u3FPBFVbbya7C0Nn3njLwyr2yCyTXV6RwhUIoEPyx53FtnmF8FGAM2d7wwD2MUd9lwcVb02z6BMJwaWytr89MCIqJyvSQCLybw=='}}]",
+    "score_fit_judge_model": "google_genai:gemini-flash-latest"
   },
   {
     "id": "ai-engineer",
@@ -37,6 +119,26 @@
       55,
       80
     ],
-    "agent_error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today a"
+    "agent_models": [
+      "groq:openai/gpt-oss-20b"
+    ],
+    "gaps": [
+      "Hands-on experience with agents",
+      "Experience deploying ML on a cloud platform (AWS)",
+      "Healthcare data experience"
+    ],
+    "fit_score": 45,
+    "fit_reason": "The candidate meets the basic experience threshold (5\u202fyears data science) and has strong Python and SQL skills. They have built a RAG chatbot using LangChain, showing familiarity with LLMs and retrieval pipelines, but the job requires explicit agentic workflow design (LangGraph or similar) and LLM\u2011as\u2011a\u2011judge evaluation, which are not demonstrated. Moreover, the role demands deployment of ML services on AWS, a capability the resume does not mention. The healthcare data experience is a nice\u2011to\u2011have and is absent, but this is a minor shortfall. Overall, the missing must\u2011haves (agentic workflows, LLM\u2011as\u2011a\u2011judge, AWS deployment) significantly reduce fit, while the other requirements are largely satisfied. Therefore the fit is moderate but not strong.",
+    "decision": "no-go",
+    "tailored_bullets": [],
+    "trace_id": "b811a2757a07124a13b4a5880febcc62",
+    "decision_ok": true,
+    "score_in_range": false,
+    "decision_judge": 5,
+    "decision_judge_reasoning": "The assistant makes a defensible decision for this borderline case and accurately identifies all the key met must-haves (years of experience, Python/SQL, RAG chatbot) and missing must-haves (agentic workflows, LLM evaluation, AWS deployment) while correctly treating healthcare as a nice-to-have.\\nSCORE: 5', 'extras': {'signature': 'Eq4GCqsGAVjVB3twJdVh65AVpQsLiHmk6Y4nOHc301uHjMvMcTceS6b5x2oO8ztBBOcaSZG3cnXypm/PuRlFa5YZfWtn+R3SX3nvw5QQO3H0YlOeGewmurbhJ3lhVd9/unvdcVQSsQ9ggXjIfD+k6zFMDKXM7VdbiKKp11POLncZhn1JEsWCJEfCCMWZVEWM+7F3gdF0Xxd66AeraLAFTMGiU/5Ei+iu3bch8btnmfzZK68UvwqT6QtL4VFitjT01KtLwK3N5YqZeD2VIY0hxa1Seha9HsRO5DuO2OEFBYlpIV5KZHcKADWMFyJ6HEClNO1o/ZRyvxC6TC5yFrYqiJrhAJtnF3srTTlAf1+67qavGTC8jsXOXTeJMqexP+VKrxs455/50B8EgR9GcmhDFIha0ukXY7y9rFDN15VCt0cyX+fSXcc6GAlI9ojp/dvb+X3HeWOzrDH3As2mUmWqXviSTPWXqmG1kNQt2SeEeAbd1qbOMfwp+yyLJZXS9LnxqqjY/JTZaJ23SypY5gXJC2Eb8YuqnsRU59RpZYaveToKRi+gcS2pHbOoETYfRDLz9b4JE9+4N0bbkX+BY7+hZpAzHwVPU2e7cEOBoP9KcX5kkznhyPzOTWmgsFz/4J5uxBEaOi+w2KG4pirG8RTKjx933UB8GZ809DhoqC4BKyz1dFDlQ03Y6FXy/vt6ok/47fIyFS/2IDAJGi5tB0dp7dyAUJwGOSon2tues2hSkf2rBSEdN1VeshnUi5FI8AuiG6atKCycxke3Qv/sZyQjKaR+1kI9ruAG4d+OsbErm431BG11BQ1+DUQWdspPYZTiOZurrdg1qKl1T0rgfR5fVxn3uy5w3H+bHxPXFSv0Bpf7mitywuWzEnvTkpBZkUAv5OlrfsY6JH9J8DUMsWjBuiZPpNzBW59T4Bp9zfvKIyYh9J/vSMNs9DSFC22TJx0+g6/zbPm3SCKMMMz7jYhaYMk1/Rya4nKNX6ZXucVc6xbyfQBx9rTepprcrYEzEi/jH8BSR7OniOyDqoV7+lZEbhyNrKx7+jTpeEVwgVKl663ILrmN1SsiajVYpTwae/Fvbw=='}}]",
+    "decision_judge_model": "google_genai:gemini-flash-latest",
+    "score_fit_judge": 4,
+    "score_fit_judge_reasoning": "The score of 45 is within 10 points of the sensible range (55\u201380), and the reasoning accurately identifies the candidate's strengths and missing must-haves while weighting the nice-to-have appropriately.\\nSCORE: 4\", 'extras': {'signature': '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'}}]",
+    "score_fit_judge_model": "google_genai:gemini-flash-latest"
   }
 ]
