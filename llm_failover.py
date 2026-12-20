@@ -68,9 +68,12 @@ def classify(err: Exception) -> str:
     if status == 429 or "rate limit" in text or "resource_exhausted" in text or "quota" in text:
         daily = any(s in text for s in ("per day", "(rpd)", "(tpd)", "daily", "quota"))
         return "dead" if daily else "skip"
-    if status in (400, 401, 403, 404, 410) or any(s in text for s in (
+    # Any other 4xx (no access, retired model, bad key, 402 "needs a subscription" from
+    # Mistral...) means this model won't work today: move on rather than crash the run.
+    if (status and 400 <= status < 500) or any(s in text for s in (
             "model_not_found", "does not exist", "decommissioned", "not found",
-            "do not have access", "permission", "invalid api key", "api_key")):
+            "do not have access", "permission", "invalid api key", "api_key",
+            "subscription", "billing")):
         return "dead"
     if (status and status >= 500) or any(s in text for s in (
             "over capacity", "unavailable", "timeout", "timed out", "connection")):
