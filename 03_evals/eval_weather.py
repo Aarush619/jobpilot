@@ -84,7 +84,7 @@ SLACK_STEPS = 1  # allowed LLM turns beyond the minimum (one call per city + the
 
 # ---------- 1. Run the agent and collect its path ----------
 def run_case(i: int, question: str):
-    config = {"configurable": {"thread_id": f"eval-{i}"}}  # fresh state per case
+    config, handler = agent.run_config(f"eval-{i}", tags=["eval"])  # fresh state per case
     result = agent.graph.invoke({"messages": [("user", question)]}, config)
     msgs = result["messages"]
     tool_calls = [tc for m in msgs if m.type == "ai" for tc in (m.tool_calls or [])]
@@ -95,6 +95,7 @@ def run_case(i: int, question: str):
         "cities": [tc["args"].get("city", "").lower() for tc in tool_calls],
         "tool_results": tool_results,
         "llm_steps": llm_steps,
+        "trace_id": handler.last_trace_id if handler else None,
     }
 
 
@@ -232,6 +233,22 @@ def bias_check(case, run):
     }
 
 
+# ---------- Attach eval results to the Langfuse trace (when tracing is on) ----------
+def attach_scores(row):
+    """So in Langfuse you can sort by a low score and click straight into that run."""
+    if not row.get("trace_id"):
+        return
+    from langfuse import get_client
+
+    lf = get_client()
+    if row["judge_score"] is not None:
+        lf.create_score(trace_id=row["trace_id"], name="judge_score", value=row["judge_score"],
+                        data_type="NUMERIC", comment=row["judge_reasoning"][:500])
+    path_ok = row["right_tool"] and row["right_args"] and row["efficient"]
+    lf.create_score(trace_id=row["trace_id"], name="path_ok", value=1 if path_ok else 0,
+                    data_type="BOOLEAN")
+
+
 # ---------- Run everything and report ----------
 if __name__ == "__main__":
     rows = []
@@ -240,6 +257,7 @@ if __name__ == "__main__":
         run = run_case(i, case["q"])
         row = {"q": case["q"], **run, **path_checks(case, run)}
         row["judge_score"], row["judge_reasoning"] = judge_pointwise(case, run)
+        attach_scores(row)
         if i < 3:  # bias check on a few cases only, to save free-tier calls
             row["bias"] = bias_check(case, run)
         rows.append(row)
@@ -267,6 +285,7 @@ if __name__ == "__main__":
     print(f"  Preferred the padded answer  : {sum(b['prefers_padded'] for b in checked)}/{len(checked)}"
           "   (preferred = verbosity bias)")
 
+    agent.flush_traces()
     out = HERE / "results.json"
     out.write_text(json.dumps(rows, indent=2))
     print(f"\nFull results, with the judge's reasoning, saved to {out}")

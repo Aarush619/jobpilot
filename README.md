@@ -108,6 +108,14 @@ Lessons:
 - **Where you put the pass mark matters** as much as the rubric.
 - **Caveat: this is overfit.** The rules were written from these same 12 labels, so κ = 1.00 is optimistic. The honest next step is a fresh, held-out set of labels. Likewise, the agent's Hinglish answer now copies the prompt's example almost word for word, so new Hinglish questions are needed to test it properly.
 
+## Tracing with Langfuse (optional)
+
+Every script traces itself to [Langfuse](https://langfuse.com) when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set (plus `LANGFUSE_BASE_URL` for a non-EU region). Without them, nothing changes.
+
+- Each run is one **trace**; every graph node and LLM call is a step inside it, with inputs, outputs, tokens and latency.
+- The LangGraph `thread_id` is sent as the Langfuse **session**, so a whole conversation is grouped together.
+- The eval attaches **`judge_score`** (with the judge's reasoning) and **`path_ok`** to each trace, so you can sort by a low score and open the exact run behind it.
+
 ## Running evals on GitHub (no Codespace needed)
 
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.

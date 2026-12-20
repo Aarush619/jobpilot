@@ -15,6 +15,15 @@
     },
     "GOOGLE_API_KEY": {
       "description": "Optional: Gemini key, only if you switch MODEL to Gemini"
+    },
+    "LANGFUSE_PUBLIC_KEY": {
+      "description": "Optional: Langfuse public key (tracing)"
+    },
+    "LANGFUSE_SECRET_KEY": {
+      "description": "Optional: Langfuse secret key (tracing)"
+    },
+    "LANGFUSE_BASE_URL": {
+      "description": "Optional: e.g. https://cloud.langfuse.com or https://us.cloud.langfuse.com"
     }
   }
 }

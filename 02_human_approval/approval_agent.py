@@ -100,6 +100,36 @@ builder.add_edge("tools", "llm")
 graph = builder.compile(checkpointer=InMemorySaver())  # pausing needs a checkpointer
 
 
+# ---------- Optional tracing with Langfuse ----------
+# Switches on only when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set
+# (plus LANGFUSE_BASE_URL if you're not on the EU cloud). Nothing else changes.
+def run_config(thread_id: str, tags=None):
+    """Build the graph config for one conversation, with tracing if it's enabled.
+
+    Returns (config, handler). handler is None when tracing is off.
+    """
+    config = {"configurable": {"thread_id": thread_id}}
+    if not (os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY")):
+        return config, None
+    from langfuse.langchain import CallbackHandler
+
+    handler = CallbackHandler()
+    config["callbacks"] = [handler]  # every node and LLM call becomes a step in the trace
+    config["metadata"] = {
+        "langfuse_session_id": thread_id,  # groups a whole conversation together
+        "langfuse_tags": tags or [],
+    }
+    return config, handler
+
+
+def flush_traces():
+    """Send any buffered traces before a short script exits."""
+    if os.getenv("LANGFUSE_PUBLIC_KEY"):
+        from langfuse import get_client
+
+        get_client().shutdown()
+
+
 # ---------- 4. Run it, pausing for the human whenever asked ----------
 def print_updates(stream):
     for update in stream:
@@ -115,7 +145,7 @@ def print_updates(stream):
 
 
 def ask(question: str, thread_id: str):
-    config = {"configurable": {"thread_id": thread_id}}
+    config, _ = run_config(thread_id, tags=["step-02"])
     print(f"\n=== USER: {question}")
     inputs = {"messages": [("user", question)]}
 
@@ -139,3 +169,4 @@ def ask(question: str, thread_id: str):
 
 if __name__ == "__main__":
     ask("Should I carry an umbrella in Pune today?", thread_id="aarush-2")
+    flush_traces()

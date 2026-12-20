@@ -2,3 +2,4 @@ langgraph>=1.0
 langchain>=1.0
 langchain-groq
 langchain-google-genai  # optional: only if you switch MODEL to Gemini
+langfuse>=3  # optional tracing
