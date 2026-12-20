@@ -27,7 +27,7 @@ python 01_weather_agent/weather_agent.py
 MODEL="google_genai:gemini-flash-latest" python 01_weather_agent/weather_agent.py
 ```
 
-**Model failover.** Free models have daily limits (Groq: 100 requests a day per model). The weather agent, JobPilot (step 04) and the eval judge each keep an ordered list of free models (`llm_failover.py`). When one is out of daily quota, not available on your account, or retired, they move to the next one by themselves and skip it for the rest of the run. The agent's list is GPT-OSS 120B, then GPT-OSS 20B, then Gemini (only with `GOOGLE_API_KEY`), then Muse Spark (only once its terms are accepted in the Groq console). Set `MODELS` to your own comma-separated list, or `MODEL` for exactly one model with no failover. Step 02 still uses a single model.
+**Model failover.** Free models have daily limits (Groq: 100 requests a day per model). The weather agent, JobPilot (step 04) and the eval judge each keep an ordered list of free models (`llm_failover.py`). When one is out of daily quota, not available on your account, or retired, they move to the next one by themselves and skip it for the rest of the run. The agent's list is GPT-OSS 120B, then GPT-OSS 20B, then Mistral Small (only with `MISTRAL_API_KEY`), then Gemini (only with `GOOGLE_API_KEY`), then Muse Spark (only once its terms are accepted in the Groq console). Set `MODELS` to your own comma-separated list, or `MODEL` for exactly one model with no failover. Step 02 still uses a single model.
 
 ## 01 · Weather agent
 
@@ -69,11 +69,12 @@ The agent runs on **GPT-OSS 120B** and the judge on **Qwen 3.8 27B**, both free 
 |---|---|---|---|
 | 1 | `groq:qwen/qwen3.8-27b` | Alibaba | The calibrated judge |
 | 2 | `google_genai:gemini-flash-latest` | Google | Only if `GOOGLE_API_KEY` is set |
-| 3 | `groq:llama-3.3-70b-versatile` | Meta | |
-| 4 | `groq:minimaxai/minimax-m2.7` | MiniMax | Groq preview model |
-| 5 | `groq:meta-models/muse-spark-open` | Meta | Groq preview model |
-| 6 | `groq:llama-3.1-8b-instant` | Meta | Small, weaker judge |
-| 7 | `groq:openai/gpt-oss-20b` | OpenAI | Same family as the agent, last resort (prints a warning) |
+| 3 | `mistralai:mistral-small-latest` | Mistral | Only if `MISTRAL_API_KEY` is set |
+| 4 | `groq:llama-3.3-70b-versatile` | Meta | |
+| 5 | `groq:minimaxai/minimax-m2.7` | MiniMax | Groq preview model |
+| 6 | `groq:meta-models/muse-spark-open` | Meta | Groq preview model |
+| 7 | `groq:llama-3.1-8b-instant` | Meta | Small, weaker judge |
+| 8 | `groq:openai/gpt-oss-20b` | OpenAI | Same family as the agent, last resort (prints a warning) |
 
 Each result records which model graded it (`judge_model` in `results.json`, the "graded by" column in `last_run.txt`), because scores from different judges aren't directly comparable. It also records which model the agent ran on (`agent_models`, the "agent" column). If every agent model is out, the eval stops early but still saves the cases it finished.
 
@@ -190,7 +191,7 @@ Every script traces itself to [Langfuse](https://langfuse.com) when `LANGFUSE_PU
 
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
 
-Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen. If Qwen runs out anyway, the judge fails over to the next free model instead of stopping the run. Add a `GOOGLE_API_KEY` secret too if you want Gemini in the failover list.
+Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen. If Qwen runs out anyway, the judge fails over to the next free model instead of stopping the run. Add `GOOGLE_API_KEY` and `MISTRAL_API_KEY` secrets too if you want Gemini and Mistral in the failover lists.
 
 `.github/workflows/eval_jobpilot.yml` does the same for the JobPilot eval, whenever `04_jobpilot` code or the shared judge changes, or from **Actions → Run JobPilot eval → Run workflow**. It's a separate workflow so that changing one agent doesn't re-run the other's eval and use up its quota. Results go to `04_jobpilot/last_eval.txt` and `04_jobpilot/eval_results.json`.
 

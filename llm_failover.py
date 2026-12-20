@@ -17,6 +17,7 @@ import os
 DEFAULT_AGENT_MODELS = [
     "groq:openai/gpt-oss-120b",          # first choice
     "groq:openai/gpt-oss-20b",           # same family, smaller, its own daily quota
+    "mistralai:mistral-small-latest",    # only if MISTRAL_API_KEY is set (before Gemini, which the judge prefers)
     "google_genai:gemini-flash-latest",  # only if GOOGLE_API_KEY is set
     "groq:meta-models/muse-spark-open",  # only once its terms are accepted in the Groq console
 ]
@@ -43,6 +44,8 @@ def has_key(model: str) -> bool:
         return bool(os.getenv("GROQ_API_KEY"))
     if provider == "google_genai":
         return bool(os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
+    if provider == "mistralai":
+        return bool(os.getenv("MISTRAL_API_KEY"))
     return True  # other providers: let the call itself say if a key is missing
 
 
@@ -94,7 +97,7 @@ class FailoverModel:
         if skipped:
             log(f"[{name}] skipped (no API key): {', '.join(skipped)}")
         if not self.models:
-            raise RuntimeError(f"No {name} model has an API key set (GROQ_API_KEY / GOOGLE_API_KEY).")
+            raise RuntimeError(f"No {name} model has an API key set (GROQ_API_KEY / GOOGLE_API_KEY / MISTRAL_API_KEY).")
 
     @property
     def primary(self):

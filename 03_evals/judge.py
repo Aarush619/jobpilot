@@ -31,6 +31,7 @@ _spec.loader.exec_module(llm_failover)
 DEFAULT_JUDGES = [
     "groq:qwen/qwen3.8-27b",            # Alibaba. The calibrated judge (kappa numbers in README)
     "google_genai:gemini-flash-latest",  # Google. Only used if GOOGLE_API_KEY is set
+    "mistralai:mistral-small-latest",    # Mistral. Only used if MISTRAL_API_KEY is set
     "groq:llama-3.3-70b-versatile",      # Meta
     "groq:minimaxai/minimax-m2.7",       # MiniMax (Groq "preview" model)
     "groq:meta-models/muse-spark-open",  # Meta (Groq "preview" model)
@@ -50,10 +51,12 @@ def candidate_list():
 def model_kwargs(model: str) -> dict:
     """Per-model settings. Groq's free tier caps OUTPUT tokens per minute and counts
     the max you *allow*, so keep max_tokens small, and switch thinking off where possible."""
+    small = int(os.getenv("JUDGE_MAX_TOKENS", "250"))
+    if model.startswith("mistralai:"):
+        return {"max_tokens": small}
     if not model.startswith("groq:"):
         return {}
     name = model.split(":", 1)[1]
-    small = int(os.getenv("JUDGE_MAX_TOKENS", "250"))
     # Models that always "think" need room for the hidden reasoning before the answer.
     thinking = int(os.getenv("JUDGE_REASONING_MAX_TOKENS", "1000"))
     if "qwen" in name:

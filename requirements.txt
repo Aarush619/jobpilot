@@ -2,4 +2,5 @@ langgraph>=1.0
 langchain>=1.0
 langchain-groq
 langchain-google-genai  # optional: only if you switch MODEL to Gemini
+langchain-mistralai  # optional: Mistral as a backup model (needs MISTRAL_API_KEY)
 langfuse>=3  # optional tracing

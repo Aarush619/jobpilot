@@ -46,7 +46,7 @@ llm_failover = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(llm_failover)
 
 
-# GPT-OSS 120B, then GPT-OSS 20B, then Gemini and Muse Spark if they're available to you.
+# GPT-OSS 120B, then GPT-OSS 20B, then Mistral, Gemini and Muse Spark if they're available to you.
 DEFAULT_MODELS = llm_failover.DEFAULT_AGENT_MODELS
 
 
