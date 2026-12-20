@@ -167,6 +167,13 @@ Score 1-5:
     or ignores the question
 Common-sense advice that follows from the facts (e.g. "take an umbrella" when rain
 is likely, "wear sunglasses" when sunny) is GOOD, not unsupported.
+
+Also check (each is worth at most a 3 if broken):
+- CERTAINTY: does the wording match the numbers? Answering "Yes, it will rain"
+  to a chance below 50% overstates it.
+- LANGUAGE & SCRIPT: is the reply in the same language and script as the question?
+  Hinglish written in English letters should get Hinglish in English letters,
+  not Hindi in Devanagari.
 Length earns NO points: a short correct answer beats a long one.
 
 Reply in EXACTLY this format, reasoning first, nothing else:

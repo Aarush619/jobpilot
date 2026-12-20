@@ -10,6 +10,7 @@ on:
       - "01_weather_agent/**"
       - "02_human_approval/**"
       - "03_evals/*.py"
+      - "03_evals/human_labels.json"
       - "requirements.txt"
   workflow_dispatch:
 
@@ -41,11 +42,21 @@ jobs:
           python 03_evals/eval_weather.py 2>&1 | tee 03_evals/last_run.txt
           exit ${PIPESTATUS[0]}
 
+      - name: Calibrate judge against human labels
+        if: always()
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python 03_evals/calibrate_judge.py 2>&1 | tee 03_evals/last_calibration.txt
+          exit ${PIPESTATUS[0]}
+
       - name: Show results on the run page
         if: always()
         run: |
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 03_evals/last_run.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '---' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/=== JUDGE vs HUMAN/,$p' 03_evals/last_calibration.txt >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save results to the repo
@@ -53,6 +64,6 @@ jobs:
         run: |
           git config user.name "eval-bot"
           git config user.email "eval-bot@users.noreply.github.com"
-          git add 03_evals/last_run.txt 03_evals/results.json 2>/dev/null || true
+          git add 03_evals/last_run.txt 03_evals/results.json 03_evals/last_calibration.txt 03_evals/calibration.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Eval results [skip ci]"
           git push || true
