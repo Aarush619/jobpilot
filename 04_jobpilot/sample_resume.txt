@@ -1,0 +1,17 @@
+Sample Candidate
+Data Scientist, 5 years of experience
+
+EXPERIENCE
+
+Data Scientist, Acme Networks (2022 to now)
+- Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month
+- Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes
+- Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database
+- Presented model results to product and sales leaders every quarter
+
+Analyst, Brightside Retail (2020 to 2022)
+- Ran A/B tests on the checkout page for an online store with 1 million monthly visitors
+- Wrote SQL dashboards in Tableau used by 40 store managers
+
+SKILLS
+Python, SQL, scikit-learn, pandas, LangChain, Airflow, Tableau, A/B testing

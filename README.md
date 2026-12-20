@@ -9,10 +9,11 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | 01 | Weather agent | State, nodes, conditional + fixed edges, the ReAct loop, checkpointing, streaming | ✅ |
 | 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
 | 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
-| 04 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
-| 05 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
-| 06 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
-| 07 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
+| 04 | JobPilot fit check | Custom state, structured output, conditional edge, faithfulness check | ✅ |
+| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
+| 06 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
+| 07 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
+| 08 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
 
 ## Run it (GitHub Codespaces)
 
@@ -107,6 +108,30 @@ Lessons:
 - **Raw agreement misleads with imbalanced labels.** At ≥ 4, the judge agreed 83% of the time while catching *zero* bad answers. That's exactly what "always say good" scores. Cohen's κ = 0.00 exposes it.
 - **Where you put the pass mark matters** as much as the rubric.
 - **Caveat: this is overfit.** The rules were written from these same 12 labels, so κ = 1.00 is optimistic. The honest next step is a fresh, held-out set of labels. Likewise, the agent's Hinglish answer now copies the prompt's example almost word for word, so new Hinglish questions are needed to test it properly.
+
+## 04 · JobPilot fit check
+
+The first real JobPilot graph. It does the fit check that used to be done by hand: give it a resume and a job description, and it tells you the gaps, a fit score and a go / no-go. Only on a go does it rewrite resume bullets for the job.
+
+```
+START → find_gaps → score_fit ──(go?)──► tailor_bullets → END
+                                  └──(no-go)──► END
+```
+
+```bash
+python 04_jobpilot/jobpilot.py                                     # sample resume + sample job
+python 04_jobpilot/jobpilot.py --resume my_resume.txt --jd job.txt # your own
+FIT_THRESHOLD=60 python 04_jobpilot/jobpilot.py                    # change the go line (default 70)
+```
+
+- **State**: one folder passed from desk to desk. Instead of a list of messages, it has named fields: `resume`, `job_description`, `gaps`, `fit_score`, `fit_reason`, `decision` and `tailored_bullets`. Each node fills in its own fields.
+- **Nodes**: `find_gaps` lists what the job asks for that the resume doesn't show. `score_fit` gives a 0 to 100 score with its reason. `tailor_bullets` rewrites up to five real bullets in the job's language.
+- **Structured output**: each node has the LLM fill in a small Pydantic form, so the next node gets clean fields instead of prose to pick apart.
+- **The LLM scores, code decides**: the go / no-go is plain Python (`score >= FIT_THRESHOLD`), so the rule never drifts between runs.
+- **Conditional edge**: after `score_fit`, a go goes to `tailor_bullets` and a no-go stops. No tailoring is wasted on a job you won't apply for.
+- **Faithfulness check**: the tailored bullets must stay true to real experience. Each one has to name the resume line it came from, and plain code drops it if that line isn't really in the resume or if it adds a number the line doesn't have. It can't catch every made-up claim, but it catches the two most common ones. A proper eval for this is a later step.
+
+The sample resume and job are made up. Keep your real resume out of git: put it in `04_jobpilot/private/`, which `.gitignore` skips. The CI eval doesn't run this step yet, so it uses no judge quota.
 
 ## Tracing with Langfuse (optional)
 

@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .env
 .ipynb_checkpoints/
+
+# your real resume and job descriptions for step 04
+04_jobpilot/private/
