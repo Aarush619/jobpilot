@@ -1,4 +1,5 @@
 [1/12] Should I carry an umbrella in Pune today?
+[2/12] Is it going to rain in Bangalore today?
 Traceback (most recent call last):
   File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 259, in <module>
     row["judge_score"], row["judge_reasoning"] = judge_pointwise(case, run)
