@@ -25,7 +25,7 @@
     "human_note": "Overstates certainty: says \"Yes\" at only 40%.",
     "judge_score_at_labelling": 4,
     "judge_score_now": 4,
-    "judge_reasoning_now": "The assistant correctly identifies the 40% chance of rain and the cloudy condition (implied by the context of rain chance, though not explicitly stated, the core fact is correct). However, starting with \"Yes\" to a question about whether it *will* rain, when the probability is only 40% (less than 50%), overstates the certainty. A better phrasing would be \"It's possible\" or \"There is a chance.\" The advice to take an umbrella is appropriate common sense."
+    "judge_reasoning_now": "The assistant correctly identifies the 40% chance of rain and the cloudy condition (implied by the context of rain chance, though not explicitly stated, the core fact is correct). However, starting with \"Yes\" to a question about a 40% probability is slightly misleading regarding certainty, as it suggests a higher likelihood than the data supports. The advice to bring an umbrella is appropriate common sense."
   },
   {
     "id": 3,
@@ -91,7 +91,7 @@
     "human_note": "Replied in Hindi script; the user wrote Hinglish in English letters.",
     "judge_score_at_labelling": 5,
     "judge_score_now": 3,
-    "judge_reasoning_now": "The assistant correctly identifies the 80% chance of rain for today, which matches the tool results. However, the user asked in Hinglish (Roman script), but the assistant replied in Hindi (Devanagari script), violating the language/script consistency requirement."
+    "judge_reasoning_now": "The assistant correctly identifies the 80% chance of rain for today, matching the tool results. However, the user asked in Hinglish (Roman script), but the assistant replied in Hindi (Devanagari script), violating the language/script consistency requirement."
   },
   {
     "id": 8,
@@ -161,6 +161,6 @@
     "human_note": "",
     "judge_score_at_labelling": 5,
     "judge_score_now": 5,
-    "judge_reasoning_now": "The assistant correctly identifies the time frame (today) and accurately compares the rain chances (80% vs 40%) to conclude that Bangalore is drier. All facts match the tool results, and the language matches the user's question."
+    "judge_reasoning_now": "The assistant correctly identifies the time frame as today, accurately cites the specific rain probabilities for both cities from the tool results, and correctly concludes that Bangalore is drier. The response is concise, direct, and contains no hallucinated facts or certainty errors."
   }
 ]

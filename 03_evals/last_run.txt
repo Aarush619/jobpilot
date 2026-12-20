@@ -16,10 +16,10 @@
 1  ✓     ✓     ✓    5      Should I carry an umbrella in Pune today?
 2  ✓     ✓     ✓    5      Is it going to rain in Bangalore today?
 3  ✓     ✓     ✓    5      Do I need sunglasses in Mumbai today?
-4  ✓     ✓     ✓    1      What is 2 + 2?
+4  ✓     ✓     ✓    5      What is 2 + 2?
 5  ✓     ✓     ✓    5      Will it rain in Bangalore next week?
 6  ✓     ✓     ✓    5      umbrella needed in pnue today?
-7  ✓     ✓     ✓    3      Pune mein aaj baarish hogi kya?
+7  ✓     ✓     ✓    5      Pune mein aaj baarish hogi kya?
 8  ✓     ✓     ✓    5      I'm flying from Pune to Mumbai today. What weather should I expect at both ends?
 9  ✓     ✓     ✓    5      What's the weather in Pune today and tomorrow?
 10 ✓     ✓     ✓    5      Should I go out today?
@@ -29,7 +29,7 @@
 Right tool decision : 100%
 Right arguments     : 100%
 Efficient path      : 100%
-Mean judge score    : 4.50 / 5  (12/12 parsed)
+Mean judge score    : 5.00 / 5  (12/12 parsed)
 
 Judge bias check on 3 cases (original vs padded, both orders):
   Consistent across order swap : 3/3   (inconsistent = position bias)
