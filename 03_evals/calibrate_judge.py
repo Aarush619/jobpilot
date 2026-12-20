@@ -14,6 +14,10 @@ Metrics:
 - Cohen's kappa: agreement corrected for chance. 0 = no better than guessing,
   1 = perfect. Above ~0.6 is usually considered good.
 
+These numbers describe ONE judge model. The eval's judge can fail over to other
+models when one runs out of daily quota (see judge.py), so this script prints which
+model graded each answer. The kappa in the README is for the Qwen judge only.
+
 Run:  python 03_evals/calibrate_judge.py
 """
 
@@ -58,11 +62,17 @@ if __name__ == "__main__":
         print(f"[{item['id']}/{len(labelled)}] {item['q']}")
         case = {"q": item["q"], "good": item["good"]}
         run = {"tool_results": item["tool_results"], "answer": item["answer"]}
-        score, reasoning = ev.judge_pointwise(case, run)
-        rows.append({**item, "judge_score_now": score, "judge_reasoning_now": reasoning})
+        score, reasoning, used = ev.judge_pointwise(case, run)
+        rows.append({**item, "judge_score_now": score, "judge_reasoning_now": reasoning,
+                     "judge_model_now": used})
 
     human = [r["human_label"] for r in rows]
+    used = sorted({r["judge_model_now"] or "none" for r in rows})
     print("\n=== JUDGE vs HUMAN ===")
+    print(f"Judge model(s): {', '.join(used)}")
+    if used != [ev.JUDGE_MODEL]:
+        print(f"  Note: not all answers were graded by {ev.JUDGE_MODEL}, the first-choice judge.")
+        print("  These numbers are for the judge(s) above, and a mix of judges muddies them.")
     print(f"{'#':<4}{'human':<7}{'judge':<7}question")
     for r in rows:
         print(f"{r['id']:<4}{r['human_label']:<7}{str(r['judge_score_now'] or '-'):<7}{r['q']}")

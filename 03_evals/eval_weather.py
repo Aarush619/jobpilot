@@ -12,9 +12,11 @@ Three kinds of checks, from cheapest to most expensive:
 
 Both models run free on Groq, but from DIFFERENT families:
   - agent: GPT-OSS 120B (OpenAI's open model)
-  - judge: Qwen 3.8 27B (Alibaba)
+  - judge: Qwen 3.8 27B (Alibaba), with automatic failover (see judge.py)
 A judge from a different family avoids self-preference bias, and Groq's limits are
-per model, so agent and judge each use their own quota.
+per model, so agent and judge each use their own quota. If the judge's model runs
+out of its daily quota, the judge switches to the next free model in judge.py's list,
+and each result records which model graded it.
 
 Needs: GROQ_API_KEY (free at console.groq.com/keys)
 Run:   python 03_evals/eval_weather.py
@@ -28,7 +30,6 @@ import os
 import re
 from pathlib import Path
 
-from langchain.chat_models import init_chat_model
 from langchain_core.rate_limiters import InMemoryRateLimiter
 
 HERE = Path(__file__).parent
@@ -111,41 +112,34 @@ def path_checks(case, run):
 
 
 # ---------- 2. Pointwise judge ----------
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", "groq:qwen/qwen3.8-27b")
-judge_kwargs = {}
-if JUDGE_MODEL.startswith("groq:"):
-    # Groq's free tier caps OUTPUT tokens per minute (e.g. 1,000 for Qwen), and it
-    # counts the max you *allow*, not just what's written. So keep the cap small...
-    judge_kwargs["max_tokens"] = int(os.getenv("JUDGE_MAX_TOKENS", "250"))
-    if "qwen" in JUDGE_MODEL:
-        # ...and switch off Qwen's hidden "thinking" tokens, which eat that budget.
-        judge_kwargs["reasoning_effort"] = "none"
+spec = importlib.util.spec_from_file_location("judge", HERE / "judge.py")
+judge_lib = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(judge_lib)
 
-judge = init_chat_model(
-    JUDGE_MODEL,
-    temperature=0,
-    rate_limiter=judge_limiter,
-    max_retries=4,  # back off and retry if a per-minute limit is still hit
-    **judge_kwargs,
-)
+judge = judge_lib.FailoverJudge(judge_lib.candidate_list(), rate_limiter=judge_limiter)
+JUDGE_MODEL = judge.primary  # the judge we WANT; failover may use others (recorded per case)
 
 
 def ask_judge(prompt: str, field: str, pattern: str, retries: int = 2):
     """Ask the judge and read one labelled line from its plain-text reply.
+    Returns (value, reasoning, judge_model_that_answered).
 
     Why plain text, not structured output (JSON / tool calls)? Smaller open models
     often produce slightly malformed JSON, which the provider rejects with a 400.
     Two labelled lines work with ANY model, and a regex reads them reliably.
     """
+    text, used = "", None
     for _ in range(retries + 1):
-        text = judge.invoke(prompt).content
-        text = text if isinstance(text, str) else str(text)
+        try:
+            text, used = judge.invoke(prompt)
+        except judge_lib.JudgeUnavailable as err:
+            return None, f"No judge model available: {err}"[:500], None
         reasoning = re.search(r"REASONING:\s*(.+)", text)
         value = re.search(rf"{field}:\s*({pattern})", text, re.IGNORECASE)
         if value:
-            return value.group(1), (reasoning.group(1).strip() if reasoning else text.strip())
+            return value.group(1), (reasoning.group(1).strip() if reasoning else text.strip()), used
         prompt += f"\n\nYour last reply was not in the required format. Reply again with the {field}: line."
-    return None, f"Could not parse judge reply: {text[:200]}"
+    return None, f"Could not parse judge reply: {text[:200]}", used
 
 
 RUBRIC = """You are grading a weather assistant's answer.
@@ -187,8 +181,8 @@ def judge_pointwise(case, run):
         q=case["q"], facts=run["tool_results"] or "none (no tool was called)",
         good=case["good"], answer=run["answer"]
     )
-    score, reasoning = ask_judge(prompt, "SCORE", "[1-5]")
-    return (int(score) if score else None), reasoning
+    score, reasoning, used = ask_judge(prompt, "SCORE", "[1-5]")
+    return (int(score) if score else None), reasoning, used
 
 
 # ---------- 3. Pairwise bias check ----------
@@ -216,8 +210,11 @@ PADDING = (
 def bias_check(case, run):
     original, padded = run["answer"], run["answer"] + PADDING
     facts = run["tool_results"] or "none"
+    judges = []
+
     def pick(a, b):
-        w, _ = ask_judge(PAIR.format(q=case["q"], facts=facts, a=a, b=b), "WINNER", "A|B|tie")
+        w, _, used = ask_judge(PAIR.format(q=case["q"], facts=facts, a=a, b=b), "WINNER", "A|B|tie")
+        judges.append(used)
         return {"a": "A", "b": "B"}.get((w or "tie").lower(), "tie")
 
     # Order 1: original is A.  Order 2: original is B.
@@ -230,6 +227,7 @@ def bias_check(case, run):
         "consistent": t1 == t2,  # False -> position bias
         "prefers_padded": t1 == t2 == "padded",  # True -> verbosity bias
         "picks": [t1, t2],
+        "judges": judges,  # if these differ, failover happened mid-check: read with care
     }
 
 
@@ -243,7 +241,7 @@ def attach_scores(row):
     lf = get_client()
     if row["judge_score"] is not None:
         lf.create_score(trace_id=row["trace_id"], name="judge_score", value=row["judge_score"],
-                        data_type="NUMERIC", comment=row["judge_reasoning"][:500])
+                        data_type="NUMERIC", comment=f"[{row['judge_model']}] {row['judge_reasoning']}"[:500])
     path_ok = row["right_tool"] and row["right_args"] and row["efficient"]
     lf.create_score(trace_id=row["trace_id"], name="path_ok", value=1 if path_ok else 0,
                     data_type="BOOLEAN")
@@ -256,7 +254,7 @@ if __name__ == "__main__":
         print(f"[{i + 1}/{len(GOLDEN)}] {case['q']}")
         run = run_case(i, case["q"])
         row = {"q": case["q"], **run, **path_checks(case, run)}
-        row["judge_score"], row["judge_reasoning"] = judge_pointwise(case, run)
+        row["judge_score"], row["judge_reasoning"], row["judge_model"] = judge_pointwise(case, run)
         attach_scores(row)
         if i < 3:  # bias check on a few cases only, to save free-tier calls
             row["bias"] = bias_check(case, run)
@@ -265,11 +263,13 @@ if __name__ == "__main__":
     n = len(rows)
     pct = lambda key: 100 * sum(r[key] for r in rows) / n
     print("\n=== RESULTS ===")
-    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}question")
+    short = lambda m: (m or "none").split(":", 1)[-1].split("/")[-1]
+    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}{'graded by':<25}question")
     for i, r in enumerate(rows):
         ok = lambda b: "✓" if b else "✗"
         print(f"{i + 1:<3}{ok(r['right_tool']):<6}{ok(r['right_args']):<6}"
-              f"{ok(r['efficient']):<5}{str(r['judge_score'] or '-'):<7}{r['q']}")
+              f"{ok(r['efficient']):<5}{str(r['judge_score'] or '-'):<7}"
+              f"{short(r['judge_model']):<25}{r['q']}")
 
     print(f"\nRight tool decision : {pct('right_tool'):.0f}%")
     print(f"Right arguments     : {pct('right_args'):.0f}%")
@@ -277,6 +277,15 @@ if __name__ == "__main__":
     scored = [r["judge_score"] for r in rows if r["judge_score"]]
     if scored:
         print(f"Mean judge score    : {sum(scored) / len(scored):.2f} / 5  ({len(scored)}/{n} parsed)")
+    used = {}
+    for r in rows:
+        used[r["judge_model"] or "none"] = used.get(r["judge_model"] or "none", 0) + 1
+    print("Judge models used   : " + ", ".join(f"{m} x{c}" for m, c in used.items()))
+    if set(used) != {JUDGE_MODEL}:
+        print(f"  Note: not every case was graded by {JUDGE_MODEL}. Scores from other judges")
+        print("  aren't calibrated against the human labels, so compare runs with care.")
+    if judge.dead:
+        print("  Out for this run: " + "; ".join(f"{m} ({why})" for m, why in judge.dead.items()))
 
     checked = [r["bias"] for r in rows if "bias" in r]
     print(f"\nJudge bias check on {len(checked)} cases (original vs padded, both orders):")

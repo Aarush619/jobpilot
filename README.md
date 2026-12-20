@@ -61,8 +61,24 @@ python 03_evals/eval_weather.py
 
 The agent runs on **GPT-OSS 120B** and the judge on **Qwen 3.8 27B**, both free on Groq. A judge from a different model family avoids self-preference bias, and Groq's limits are per model, so each gets its own quota.
 
+**Judge failover.** Free models have daily limits (Groq: 100 requests a day for Qwen), and a run used to crash halfway when the judge ran out. Now the judge is an ordered list of free models (`03_evals/judge.py`). If one is out of daily quota, not available on your account, or retired, the judge moves to the next one by itself and skips it for the rest of the run. No code change is needed when limits reset.
+
+| Order | Judge | Family | Notes |
+|---|---|---|---|
+| 1 | `groq:qwen/qwen3.8-27b` | Alibaba | The calibrated judge |
+| 2 | `google_genai:gemini-flash-latest` | Google | Only if `GOOGLE_API_KEY` is set |
+| 3 | `groq:llama-3.3-70b-versatile` | Meta | |
+| 4 | `groq:minimaxai/minimax-m2.7` | MiniMax | Groq preview model |
+| 5 | `groq:meta-models/muse-spark-open` | Meta | Groq preview model |
+| 6 | `groq:llama-3.1-8b-instant` | Meta | Small, weaker judge |
+| 7 | `groq:openai/gpt-oss-20b` | OpenAI | Same family as the agent, last resort (prints a warning) |
+
+Each result records which model graded it (`judge_model` in `results.json`, the "graded by" column in `last_run.txt`), because scores from different judges aren't directly comparable.
+
 ```bash
-# use a different judge:
+# your own failover list, tried in order:
+JUDGE_MODELS="groq:qwen/qwen3.8-27b,groq:llama-3.3-70b-versatile" python 03_evals/eval_weather.py
+# exactly one judge, no failover:
 JUDGE_MODEL="groq:openai/gpt-oss-20b" python 03_evals/eval_weather.py
 ```
 
@@ -74,7 +90,7 @@ Runs the step-01 agent on a small golden set, then checks it three ways:
 | **Pointwise judge** | LLM scores each answer 1–5 against a rubric, reasoning before score | Invented facts, vague answers |
 | **Judge bias** | Judge compares the answer vs a padded copy, **both orders** | Position bias (pick flips with order), verbosity bias (prefers padding) |
 
-Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes about 5 minutes. The judge's output is capped (`JUDGE_MAX_TOKENS`) and Qwen's thinking is switched off, because Groq's free tier limits output tokens per minute. Results, including the judge's reasoning, go to `03_evals/results.json`.
+Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay inside free-tier limits, so a full run takes about 5 minutes. The judge's output is capped (`JUDGE_MAX_TOKENS`) and Qwen's thinking is switched off, because Groq's free tier limits output tokens per minute. Fallback judges that always think get a larger cap (`JUDGE_REASONING_MAX_TOKENS`) with their reasoning hidden. Results, including the judge's reasoning, go to `03_evals/results.json`.
 
 ### Eval log
 
@@ -95,6 +111,8 @@ Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay i
 **Run 4 found a regression I introduced:** the run-2 prompt began "You are a weather assistant", and the agent started refusing "What is 2 + 2?". The newly calibrated judge correctly gave it 1/5. The abstract "match the user's script" rule was also ignored (Hinglish still got a Devanagari reply). Run 5 fixed both: "general assistant", plus one concrete Hinglish example in the prompt.
 
 ### Judge calibration (`03_evals/calibrate_judge.py`)
+
+**These numbers are for the Qwen judge (`groq:qwen/qwen3.8-27b`) only.** A fallback judge hasn't been calibrated, so treat its scores as rougher. The script prints which model graded each answer.
 
 12 answers from run 3 were labelled good/bad by hand (`human_labels.json`). Two were bad: #2 said **"Yes"** to a 40% chance of rain, and #7 answered a Hinglish question in Devanagari. The script re-grades **the same labelled answers**, so any change comes from the judge, not from the agent.
 
@@ -145,6 +163,6 @@ Every script traces itself to [Langfuse](https://langfuse.com) when `LANGFUSE_PU
 
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
 
-Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen.
+Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen. If Qwen runs out anyway, the judge fails over to the next free model instead of stopping the run. Add a `GOOGLE_API_KEY` secret too if you want Gemini in the failover list.
 
 One-time setup: add `GROQ_API_KEY` under **repo Settings → Secrets and variables → Actions → New repository secret**.
