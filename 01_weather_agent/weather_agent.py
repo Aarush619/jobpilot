@@ -10,9 +10,14 @@ The graph:   START -> llm --(tool call?)--> tools -> llm ... -> END
 Run:  python 01_weather_agent/weather_agent.py
 Needs: a free Groq key in GROQ_API_KEY (from console.groq.com/keys).
 Swap models with MODEL, e.g.  MODEL="openai:gpt-4o-mini" python 01_weather_agent/weather_agent.py
+By default the agent fails over to the next free model when one runs out of its daily
+quota (see llm_failover.py). Your own list, tried in order:
+       MODELS="groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b" python 01_weather_agent/weather_agent.py
 """
 
+import importlib.util
 import os
+from pathlib import Path
 
 from langchain.chat_models import init_chat_model
 from langchain_core.tools import tool
@@ -33,8 +38,32 @@ tools = [get_weather]
 
 
 # ---------- 2. The model, told which tools it may ask for ----------
-model = init_chat_model(os.getenv("MODEL", "groq:openai/gpt-oss-120b"))
-model_with_tools = model.bind_tools(tools)
+# Free models have daily limits, so the agent has an ordered list of candidates and moves
+# to the next one by itself when one is out (shared code in llm_failover.py).
+# Qwen is left out on purpose: it's the eval's judge, and it breaks tool-call output.
+DEFAULT_MODELS = [
+    "groq:openai/gpt-oss-120b",          # first choice
+    "groq:openai/gpt-oss-20b",           # same family, smaller, its own daily quota
+    "google_genai:gemini-flash-latest",  # only if GOOGLE_API_KEY is set
+    "groq:meta-models/muse-spark-open",  # only once its terms are accepted in the Groq console
+]
+
+_spec = importlib.util.spec_from_file_location(
+    "llm_failover", Path(__file__).resolve().parent.parent / "llm_failover.py")
+llm_failover = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(llm_failover)
+
+
+def make_model(name, rate_limiter=None):
+    kwargs = {"reasoning_effort": "low"} if "muse-spark" in name else {}  # it always thinks
+    return init_chat_model(name, rate_limiter=rate_limiter, **kwargs).bind_tools(tools)
+
+
+# MODELS (a list) > MODEL (exactly one, no failover) > DEFAULT_MODELS.
+# The eval sets model.rate_limiter before the first call; every candidate then shares it.
+model = llm_failover.FailoverModel(
+    llm_failover.parse_list("MODELS", "MODEL", DEFAULT_MODELS), make_model, name="agent")
+model_with_tools = model  # tools are bound inside make_model, for every candidate
 
 # A fixed system prompt. Keeping it identical on every call also makes it a
 # stable prefix, which is exactly what prompt caching needs.

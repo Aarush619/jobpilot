@@ -45,7 +45,7 @@ spec = importlib.util.spec_from_file_location(
 )
 agent = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(agent)
-agent.model.rate_limiter = agent_limiter  # the bound model shares this object
+agent.model.rate_limiter = agent_limiter  # shared by every candidate agent model
 
 # ---------- The golden set: question + what a good run looks like ----------
 # cities: the cities the agent SHOULD look up ([] = it should NOT call the tool).
@@ -86,7 +86,9 @@ SLACK_STEPS = 1  # allowed LLM turns beyond the minimum (one call per city + the
 # ---------- 1. Run the agent and collect its path ----------
 def run_case(i: int, question: str):
     config, handler = agent.run_config(f"eval-{i}", tags=["eval"])  # fresh state per case
+    before = len(agent.model.used)
     result = agent.graph.invoke({"messages": [("user", question)]}, config)
+    agent_models = list(dict.fromkeys(agent.model.used[before:]))  # which model(s) answered
     msgs = result["messages"]
     tool_calls = [tc for m in msgs if m.type == "ai" for tc in (m.tool_calls or [])]
     tool_results = [m.content for m in msgs if m.type == "tool"]
@@ -97,6 +99,7 @@ def run_case(i: int, question: str):
         "tool_results": tool_results,
         "llm_steps": llm_steps,
         "trace_id": handler.last_trace_id if handler else None,
+        "agent_models": agent_models,
     }
 
 
@@ -250,9 +253,16 @@ def attach_scores(row):
 # ---------- Run everything and report ----------
 if __name__ == "__main__":
     rows = []
+    stopped_early = None
     for i, case in enumerate(GOLDEN):
         print(f"[{i + 1}/{len(GOLDEN)}] {case['q']}")
-        run = run_case(i, case["q"])
+        try:
+            run = run_case(i, case["q"])
+        except agent.llm_failover.AllModelsUnavailable as err:
+            # Every agent model is out of quota: keep what we have instead of crashing.
+            stopped_early = f"stopped at case {i + 1}: no agent model available ({err})"
+            print(f"\n[agent] {stopped_early}")
+            break
         row = {"q": case["q"], **run, **path_checks(case, run)}
         row["judge_score"], row["judge_reasoning"], row["judge_model"] = judge_pointwise(case, run)
         attach_scores(row)
@@ -260,15 +270,18 @@ if __name__ == "__main__":
             row["bias"] = bias_check(case, run)
         rows.append(row)
 
+    if not rows:
+        raise SystemExit(f"No cases ran: {stopped_early}")
     n = len(rows)
     pct = lambda key: 100 * sum(r[key] for r in rows) / n
     print("\n=== RESULTS ===")
     short = lambda m: (m or "none").split(":", 1)[-1].split("/")[-1]
-    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}{'graded by':<25}question")
+    print(f"{'#':<3}{'tool':<6}{'args':<6}{'eff':<5}{'judge':<7}{'agent':<16}{'graded by':<25}question")
     for i, r in enumerate(rows):
         ok = lambda b: "✓" if b else "✗"
         print(f"{i + 1:<3}{ok(r['right_tool']):<6}{ok(r['right_args']):<6}"
               f"{ok(r['efficient']):<5}{str(r['judge_score'] or '-'):<7}"
+              f"{'+'.join(short(m) for m in r['agent_models']) or '-':<16}"
               f"{short(r['judge_model']):<25}{r['q']}")
 
     print(f"\nRight tool decision : {pct('right_tool'):.0f}%")
@@ -277,6 +290,13 @@ if __name__ == "__main__":
     scored = [r["judge_score"] for r in rows if r["judge_score"]]
     if scored:
         print(f"Mean judge score    : {sum(scored) / len(scored):.2f} / 5  ({len(scored)}/{n} parsed)")
+    agent_used = {}
+    for r in rows:
+        for m in r["agent_models"]:
+            agent_used[m] = agent_used.get(m, 0) + 1
+    print("Agent models used   : " + ", ".join(f"{m} x{c}" for m, c in agent_used.items()))
+    if agent.model.dead:
+        print("  Out for this run: " + "; ".join(f"{m} ({why})" for m, why in agent.model.dead.items()))
     used = {}
     for r in rows:
         used[r["judge_model"] or "none"] = used.get(r["judge_model"] or "none", 0) + 1
@@ -298,3 +318,5 @@ if __name__ == "__main__":
     out = HERE / "results.json"
     out.write_text(json.dumps(rows, indent=2))
     print(f"\nFull results, with the judge's reasoning, saved to {out}")
+    if stopped_early:
+        raise SystemExit(f"Partial run ({n}/{len(GOLDEN)} cases): {stopped_early}")

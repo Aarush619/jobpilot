@@ -27,6 +27,8 @@ python 01_weather_agent/weather_agent.py
 MODEL="google_genai:gemini-flash-latest" python 01_weather_agent/weather_agent.py
 ```
 
+**Model failover.** Free models have daily limits (Groq: 100 requests a day per model). The weather agent and the eval judge each keep an ordered list of free models (`llm_failover.py`). When one is out of daily quota, not available on your account, or retired, they move to the next one by themselves and skip it for the rest of the run. The agent's list is GPT-OSS 120B, then GPT-OSS 20B, then Gemini (only with `GOOGLE_API_KEY`), then Muse Spark (only once its terms are accepted in the Groq console). Set `MODELS` to your own comma-separated list, or `MODEL` for exactly one model with no failover. Steps 02 and 04 still use a single model.
+
 ## 01 · Weather agent
 
 ```
@@ -73,7 +75,7 @@ The agent runs on **GPT-OSS 120B** and the judge on **Qwen 3.8 27B**, both free 
 | 6 | `groq:llama-3.1-8b-instant` | Meta | Small, weaker judge |
 | 7 | `groq:openai/gpt-oss-20b` | OpenAI | Same family as the agent, last resort (prints a warning) |
 
-Each result records which model graded it (`judge_model` in `results.json`, the "graded by" column in `last_run.txt`), because scores from different judges aren't directly comparable.
+Each result records which model graded it (`judge_model` in `results.json`, the "graded by" column in `last_run.txt`), because scores from different judges aren't directly comparable. It also records which model the agent ran on (`agent_models`, the "agent" column). If every agent model is out, the eval stops early but still saves the cases it finished.
 
 ```bash
 # your own failover list, tried in order:

@@ -17,7 +17,14 @@ Or use exactly one judge, no failover:
     JUDGE_MODEL="groq:openai/gpt-oss-20b" python 03_evals/eval_weather.py
 """
 
+import importlib.util
 import os
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location(
+    "llm_failover", Path(__file__).resolve().parent.parent / "llm_failover.py")
+llm_failover = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(llm_failover)
 
 # Tried in order. All are free. Groq's limits are per model, so each has its own
 # daily quota. Model IDs are from Groq's "Supported Models" page (Dec 2026).
@@ -32,24 +39,12 @@ DEFAULT_JUDGES = [
 ]
 
 AGENT_FAMILY = "openai/gpt-oss"  # the agent runs on groq:openai/gpt-oss-120b
+JudgeUnavailable = llm_failover.AllModelsUnavailable
+classify = llm_failover.classify
 
 
 def candidate_list():
-    if os.getenv("JUDGE_MODELS"):
-        return [m.strip() for m in os.environ["JUDGE_MODELS"].split(",") if m.strip()]
-    if os.getenv("JUDGE_MODEL"):
-        return [os.environ["JUDGE_MODEL"]]
-    return list(DEFAULT_JUDGES)
-
-
-def has_key(model: str) -> bool:
-    """Skip a provider whose API key isn't set, instead of failing on it."""
-    provider = model.split(":", 1)[0]
-    if provider == "groq":
-        return bool(os.getenv("GROQ_API_KEY"))
-    if provider == "google_genai":
-        return bool(os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
-    return True  # other providers: let the call itself say if a key is missing
+    return llm_failover.parse_list("JUDGE_MODELS", "JUDGE_MODEL", DEFAULT_JUDGES)
 
 
 def model_kwargs(model: str) -> dict:
@@ -72,92 +67,27 @@ def model_kwargs(model: str) -> dict:
     return {"max_tokens": small}
 
 
-def classify(err: Exception) -> str:
-    """'dead'  = don't try this model again this run (daily quota, no access, retired)
-    'skip'  = only skip it for this call (per-minute limit, overloaded server)
-    'raise' = a real bug: stop, don't hide it"""
-    status = getattr(err, "status_code", None) or getattr(getattr(err, "response", None), "status_code", None)
-    text = f"{type(err).__name__} {err}".lower()
-    if status == 429 or "rate limit" in text or "resource_exhausted" in text or "quota" in text:
-        daily = any(s in text for s in ("per day", "(rpd)", "(tpd)", "daily", "quota"))
-        return "dead" if daily else "skip"
-    if status in (400, 401, 403, 404, 410) or any(s in text for s in (
-            "model_not_found", "does not exist", "decommissioned", "not found",
-            "do not have access", "permission", "invalid api key", "api_key")):
-        return "dead"
-    if (status and status >= 500) or any(s in text for s in (
-            "over capacity", "unavailable", "timeout", "timed out", "connection")):
-        return "skip"
-    return "raise"
+def _init_chat_model(model, rate_limiter):
+    from langchain.chat_models import init_chat_model
+
+    return init_chat_model(model, temperature=0, rate_limiter=rate_limiter,
+                           max_retries=4,  # back off and retry if a per-minute limit is hit
+                           **model_kwargs(model))
 
 
 class FailoverJudge:
-    """invoke(prompt) -> (text, model_used). Tries candidates in order."""
+    """invoke(prompt) -> (text, model_used). Tries candidates in order (see llm_failover.py)."""
 
     def __init__(self, models, rate_limiter=None, make_model=None, log=print):
-        self.models = [m for m in models if has_key(m)]
-        skipped = [m for m in models if m not in self.models]
-        self.rate_limiter = rate_limiter
-        self._make = make_model or self._init_chat_model
-        self._clients = {}
-        self.dead = {}  # model -> reason, for the rest of this run
-        self.log = log
-        self._warned_same_family = False
-        if skipped:
-            log(f"[judge] skipped (no API key): {', '.join(skipped)}")
-        if not self.models:
-            raise RuntimeError("No judge model has an API key set (GROQ_API_KEY / GOOGLE_API_KEY).")
+        self._fm = llm_failover.FailoverModel(
+            models, make_model or _init_chat_model, name="judge", rate_limiter=rate_limiter,
+            warn_family=AGENT_FAMILY, log=log)
+        self.models, self.dead = self._fm.models, self._fm.dead
 
     @property
     def primary(self):
-        return self.models[0]
-
-    def _init_chat_model(self, model):
-        from langchain.chat_models import init_chat_model
-
-        return init_chat_model(model, temperature=0, rate_limiter=self.rate_limiter,
-                               max_retries=4,  # back off and retry if a per-minute limit is hit
-                               **model_kwargs(model))
-
-    def _client(self, model):
-        if model not in self._clients:
-            self._clients[model] = self._make(model)
-        return self._clients[model]
+        return self._fm.primary
 
     def invoke(self, prompt):
-        problems = []
-        for model in self.models:
-            if model in self.dead:
-                continue
-            try:
-                client = self._client(model)
-            except Exception as err:  # noqa: BLE001 - e.g. a setting this model doesn't take
-                self.dead[model] = f"could not set up: {str(err).splitlines()[0][:120]}"
-                problems.append(f"{model}: {self.dead[model]}")
-                self.log(f"[judge] {model} is out for this run ({self.dead[model]}). Trying the next model.")
-                continue
-            try:
-                reply = client.invoke(prompt)
-            except Exception as err:  # noqa: BLE001 - classified below
-                kind = classify(err)
-                if kind == "raise":
-                    raise
-                reason = str(err).splitlines()[0][:160]
-                problems.append(f"{model}: {reason}")
-                if kind == "dead":
-                    self.dead[model] = reason
-                    self.log(f"[judge] {model} is out for this run ({reason}). Trying the next model.")
-                else:
-                    self.log(f"[judge] {model} busy for this call ({reason}). Trying the next model.")
-                continue
-            if AGENT_FAMILY in model and not self._warned_same_family:
-                self._warned_same_family = True
-                self.log(f"[judge] WARNING: using {model}, the same family as the agent. "
-                         "Scores may be biased toward the agent.")
-            text = reply.content
-            return (text if isinstance(text, str) else str(text)), model
-        raise JudgeUnavailable("; ".join(problems) or "every judge model is out for this run")
-
-
-class JudgeUnavailable(RuntimeError):
-    """Every candidate judge failed for this call."""
+        text = self._fm.invoke(prompt).content
+        return (text if isinstance(text, str) else str(text)), self._fm.last_used
