@@ -1,0 +1,69 @@
+name: Run JobPilot eval
+
+# Runs the step-04 JobPilot eval on GitHub's servers:
+#  - automatically whenever JobPilot code or the shared judge changes on main
+#  - or by hand: Actions tab -> "Run JobPilot eval" -> "Run workflow"
+# It's a separate workflow from the weather eval, so changing JobPilot doesn't
+# re-run the weather eval and use up its free daily quota (and vice versa).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "04_jobpilot/*.py"
+      - "04_jobpilot/*.txt"
+      - "03_evals/judge.py"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets the job commit results back to the repo
+
+concurrency:
+  group: evals-jobpilot
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run JobPilot eval
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: |
+          python 04_jobpilot/eval_jobpilot.py 2>&1 | tee 04_jobpilot/last_eval.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Show results on the run page
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/=== RESULTS/,$p' 04_jobpilot/last_eval.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save results to the repo
+        if: always()
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          for f in last_eval.txt eval_results.json human_labels.json; do
+            [ -f "04_jobpilot/$f" ] && git add "04_jobpilot/$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "JobPilot eval results [skip ci]"
+          # the weather eval may have pushed meanwhile, so catch up first
+          git pull --rebase || true
+          git push || true

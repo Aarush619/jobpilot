@@ -151,7 +151,32 @@ FIT_THRESHOLD=60 python 04_jobpilot/jobpilot.py                    # change the 
 - **Conditional edge**: after `score_fit`, a go goes to `tailor_bullets` and a no-go stops. No tailoring is wasted on a job you won't apply for.
 - **Faithfulness check**: the tailored bullets must stay true to real experience. Each one has to name the resume line it came from, and plain code drops it if that line isn't really in the resume or if it adds a number the line doesn't have. It can't catch every made-up claim, but it catches the two most common ones. A proper eval for this is a later step.
 
-The sample resume and job are made up. Keep your real resume out of git: put it in `04_jobpilot/private/`, which `.gitignore` skips. The CI eval doesn't run this step yet, so it uses no judge quota.
+The sample resume and job are made up. Keep your real resume out of git: put it in `04_jobpilot/private/`, which `.gitignore` skips.
+
+### Grading JobPilot (`04_jobpilot/eval_jobpilot.py`)
+
+```bash
+python 04_jobpilot/eval_jobpilot.py
+```
+
+The made-up sample resume is run against four made-up jobs: one clear **go** (a churn-modelling data science role), two clear **no-gos** (an iOS role, and an ML infrastructure role that uses ML words but needs Kubernetes, CUDA and Go), and one **borderline** (the sample AI engineer job, where either call is fine if the reason is right).
+
+Each run is graded four ways:
+
+| Score | Who grades | What it asks |
+|---|---|---|
+| `decision_ok` | Plain code | Is the go / no-go the expected one? |
+| `score_in_range` | Plain code | Is the fit score inside the expected range? |
+| `decision_judge` (1–5) | LLM judge | The **final answer**: right call, for the right reasons? |
+| `score_fit_judge` (1–5) | LLM judge | The **score_fit step** alone: sensible number, must-haves weighed above nice-to-haves, number and reason agree? |
+
+Why judge the step as well as the final answer? A run can land on the right decision with a bad step behind it, for example a no-go with a score of 65 and a reason that only lists nice-to-haves. The step score shows *where* a run went wrong.
+
+The judges are reference-guided (each case says what a good answer looks like), write their reasoning before the score, and use the same failover judge as the weather eval (`03_evals/judge.py`). When Langfuse is on, all four scores are pinned to each run's trace, so you can sort by a low score and open the run behind it.
+
+A run costs about 10 agent calls and 8 judge calls. If the agent's daily quota runs out partway, the cases it couldn't run are listed as "agent failed" and the rest are still graded.
+
+**Hand labels.** After the first complete run, the eval saves that run's answers to `04_jobpilot/human_labels.json` with every label empty. Fill in `decision_label` and `score_fit_label` as `"good"` or `"bad"` by your own judgement. The eval never fills them in, and later runs never overwrite the file. Once labelled, they can be used to calibrate these judges the same way as the weather judge.
 
 ## Tracing with Langfuse (optional)
 
@@ -166,5 +191,7 @@ Every script traces itself to [Langfuse](https://langfuse.com) when `LANGFUSE_PU
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
 
 Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen. If Qwen runs out anyway, the judge fails over to the next free model instead of stopping the run. Add a `GOOGLE_API_KEY` secret too if you want Gemini in the failover list.
+
+`.github/workflows/eval_jobpilot.yml` does the same for the JobPilot eval, whenever `04_jobpilot` code or the shared judge changes, or from **Actions → Run JobPilot eval → Run workflow**. It's a separate workflow so that changing one agent doesn't re-run the other's eval and use up its quota. Results go to `04_jobpilot/last_eval.txt` and `04_jobpilot/eval_results.json`.
 
 One-time setup: add `GROQ_API_KEY` under **repo Settings → Secrets and variables → Actions → New repository secret**.
