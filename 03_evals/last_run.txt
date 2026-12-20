@@ -1,15 +1,46 @@
+[judge] skipped (no API key): google_genai:gemini-flash-latest
 [1/12] Should I carry an umbrella in Pune today?
+[judge] groq:qwen/qwen3.8-27b is out for this run (Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_deman). Trying the next model.
+[judge] groq:llama-3.3-70b-versatile is out for this run (Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', ). Trying the next model.
+[judge] groq:minimaxai/minimax-m2.7 is out for this run (Error code: 404 - {'error': {'message': 'The model `minimaxai/minimax-m2.7` does not exist or you do not have access to it.', 'type': 'invalid_request_error', '). Trying the next model.
+[judge] groq:meta-models/muse-spark-open is out for this run (Error code: 400 - {'error': {'message': 'The model `meta-models/muse-spark-open` requires terms acceptance. Please have the org admin accept the terms at https:). Trying the next model.
+[judge] groq:llama-3.1-8b-instant is out for this run (Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'co). Trying the next model.
+[judge] WARNING: using groq:openai/gpt-oss-20b, the same family as the agent. Scores may be biased toward the agent.
 [2/12] Is it going to rain in Bangalore today?
+[3/12] Do I need sunglasses in Mumbai today?
+[4/12] What is 2 + 2?
+[5/12] Will it rain in Bangalore next week?
+[6/12] umbrella needed in pnue today?
 Traceback (most recent call last):
-  File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 259, in <module>
-    row["judge_score"], row["judge_reasoning"] = judge_pointwise(case, run)
-                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 190, in judge_pointwise
-    score, reasoning = ask_judge(prompt, "SCORE", "[1-5]")
-                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 141, in ask_judge
-    text = judge.invoke(prompt).content
-           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 255, in <module>
+    run = run_case(i, case["q"])
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/03_evals/eval_weather.py", line 89, in run_case
+    result = agent.graph.invoke({"messages": [("user", question)]}, config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4078, in invoke
+    for chunk in self.stream(
+                 ^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3126, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 215, in tick
+    run_with_retry(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 626, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 788, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 476, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/jobpilot/jobpilot/01_weather_agent/weather_agent.py", line 58, in llm_node
+    response = model_with_tools.invoke([("system", SYSTEM)] + state["messages"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 6006, in invoke
+    return self.bound.invoke(
+           ^^^^^^^^^^^^^^^^^^
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 581, in invoke
     self.generate_prompt(
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2099, in generate_prompt
@@ -31,4 +62,5 @@ Traceback (most recent call last):
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/groq/_base_client.py", line 1071, in request
     raise self._make_status_error_from_response(err.response) from None
-groq.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}
+groq.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}
+During task with name 'llm' and id '9e23d8db-d9eb-d112-12d9-b15dd8d9fa5b'
