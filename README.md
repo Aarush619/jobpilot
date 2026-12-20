@@ -120,4 +120,6 @@ Every script traces itself to [Langfuse](https://langfuse.com) when `LANGFUSE_PU
 
 `.github/workflows/eval.yml` runs `03_evals/eval_weather.py` on GitHub's servers whenever agent or eval code changes, or on demand from **Actions → Run evals → Run workflow**. The output is shown on the run page and committed to `03_evals/last_run.txt` and `03_evals/results.json`.
 
+Calibration only re-runs when the judge changes (or on a manual run), to stay inside Groq's free limit of 100 requests a day for Qwen.
+
 One-time setup: add `GROQ_API_KEY` under **repo Settings → Secrets and variables → Actions → New repository secret**.

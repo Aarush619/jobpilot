@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # so we can see what the last commit changed
 
       - uses: actions/setup-python@v5
         with:
@@ -46,8 +48,19 @@ jobs:
           python 03_evals/eval_weather.py 2>&1 | tee 03_evals/last_run.txt
           exit ${PIPESTATUS[0]}
 
+      # Calibration re-grades the 12 labelled answers (12 judge calls). Those answers never
+      # change, so it only needs re-running when the JUDGE changes, not on every agent change.
+      # That keeps us inside Groq's free daily limit (100 requests/day for Qwen).
+      - name: Check whether the judge changed
+        id: judge
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
+             git diff --name-only HEAD~1 HEAD | grep -qE '03_evals/(eval_weather.py|calibrate_judge.py|human_labels.json)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Calibrate judge against human labels
-        if: always()
+        if: always() && steps.judge.outputs.changed == 'true'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
