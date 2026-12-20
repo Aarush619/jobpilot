@@ -81,12 +81,13 @@ Every LLM call is rate-limited per provider (`AGENT_RPS`, `JUDGE_RPS`) to stay i
 |---|---|---|---|---|---|
 | 1 | Baseline | 88% | 4.00 | 3/3 | 0/3 |
 | 2 | Agent system prompt ("tool covers today only") + clearer rubric | **100%** | **5.00** | 3/3 | 0/3 |
+| 3 | Harder set (12 cases): typo, Hinglish, two cities, today+tomorrow, vague, prompt injection; reference-guided judge | 100% | 4.92 | 3/3 | 0/3 |
 
 **What run 1 found:**
 - **An agent failure:** asked about *next week*, the agent called the today-only tool and presented today's forecast as next week's. The tool's docstring alone wasn't enough; a system prompt fixed it.
 - **A judge failure:** the judge missed that error (it gave 3, for the wrong reason) and marked down harmless advice like "take an umbrella" as "unsupported". The rubric was ambiguous. After it was fixed to check the time frame first and allow common-sense advice, the scores matched what a human would give.
 
-**Caveat:** a perfect score on 8 easy questions means the golden set is too easy, not that the agent is perfect. Next: harder cases, and calibrating the judge against hand labels.
+**What run 3 found:** the agent handled every hard case, including resisting the injection and asking which city for "Should I go out?". The one 4/5 is a judge subtlety worth noting: asked "Is it going to rain in Bangalore?", the agent answered **"Yes"** at only 40%. That's arguably misleading, but the judge marked it down for leaving out "cloudy" and didn't comment on the "Yes". Judges can be right about the score and wrong about the reason, which is why the next step is calibrating against hand labels.
 
 ## Running evals on GitHub (no Codespace needed)
 
