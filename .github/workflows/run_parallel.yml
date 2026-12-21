@@ -1,0 +1,63 @@
+name: Run JobPilot parallel (step 05)
+
+# Runs step 05 (one resume against all the sample jobs at once) on GitHub's servers.
+# By hand only, so it never uses Groq quota by surprise:
+#   Actions tab -> "Run JobPilot parallel (step 05)" -> "Run workflow"
+# It runs the free offline test first, then one real run (about 14 agent calls).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets the job commit the output back to the repo
+
+concurrency:
+  group: parallel-jobpilot
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Offline test (fake model, no API calls)
+        run: python 05_parallel/test_parallel.py
+
+      - name: Run step 05 on Groq
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: |
+          python 05_parallel/parallel_jobpilot.py 2>&1 | tee 05_parallel/last_run.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Show the report on the run page
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/=== RANKING/,$p' 05_parallel/last_run.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the output to the repo
+        if: always()
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          [ -f 05_parallel/last_run.txt ] && git add 05_parallel/last_run.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "JobPilot step 05 run output [skip ci]"
+          # other evals may have pushed meanwhile, so catch up first
+          git pull --rebase || true
+          git push || true
