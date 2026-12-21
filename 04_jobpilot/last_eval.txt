@@ -1,64 +1,34 @@
 [1/4] churn-ds (clear go)
-[agent] groq:openai/gpt-oss-120b is out for this run (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
-[judge] groq:qwen/qwen3.8-27b is out for this run (Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_deman). Trying the next model.
-[judge] google_genai:gemini-flash-latest busy for this call (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ). Trying the next model.
-Traceback (most recent call last):
-  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 314, in <module>
-    row[name], row[name + "_reasoning"], row[name + "_model"] = fn(case, run)
-                                                                ^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 257, in judge_score_fit
-    return ask_judge(SCORE_FIT_RUBRIC.format(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_jobpilot.py", line 170, in ask_judge
-    text, used = judge.invoke(prompt)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/03_evals/judge.py", line 95, in invoke
-    return llm_failover.text_of(self._fm.invoke(prompt).content), self._fm.last_used
-                                ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/llm_failover.py", line 136, in invoke
-    return self._invoke(None, None, value, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/jobpilot/jobpilot/llm_failover.py", line 149, in _invoke
-    reply = client.invoke(value, *args, **kwargs)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 581, in invoke
-    self.generate_prompt(
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2099, in generate_prompt
-    return self.generate(prompt_messages, stop=stop, callbacks=callbacks, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1839, in generate
-    self._generate_with_cache(
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2256, in _generate_with_cache
-    result = self._generate(
-             ^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 882, in _generate
-    response = self.completion_with_retry(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 776, in completion_with_retry
-    return _completion_with_retry(**kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 331, in wrapped_f
-    return copy(f, *args, **kw)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 470, in __call__
-    do = self.iter(retry_state=retry_state)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 371, in iter
-    result = action(retry_state)
-             ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 393, in <lambda>
-    self._add_action_func(lambda rs: rs.outcome.result())
-                                     ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 449, in result
-    return self.__get_result()
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tenacity/__init__.py", line 473, in __call__
-    result = fn(*args, **kwargs)
-             ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 773, in _completion_with_retry
-    _raise_on_error(response)
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/langchain_mistralai/chat_models.py", line 291, in _raise_on_error
-    raise _status_error_type(response.status_code)(
-httpx.HTTPStatusError: Error response 402 while fetching https://api.mistral.ai/v1/chat/completions: {"object":"error","message":"You need a subscription to access this API.","type":"billing_no_api_budget_configured","param":null,"code":"2314","raw_status_code":402}
+[2/4] ios-engineer (clear no-go)
+[3/4] ml-infra (clear no-go (shares ML words))
+[agent] groq:openai/gpt-oss-120b is out for this run (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
+[4/4] ai-engineer (borderline)
+
+=== RESULTS ===
+#  case           expect  got    score  range   dec ok  in rng  dec judge  step judge 
+1  churn-ds       go      go     96     80-100  ✓       ✓       5          5          
+2  ios-engineer   no-go   no-go  4      0-25    ✓       ✓       5          5          
+3  ml-infra       no-go   no-go  5      5-40    ✓       ✓       5          5          
+4  ai-engineer    either  go     70     55-80   ✓       ✓       5          5          
+
+Right decision      : 100%
+Score in range      : 100%
+Decision judge      : 5.00 / 5  (4/4 parsed)
+Score-fit judge     : 5.00 / 5  (4/4 parsed)
+Judge models used   : groq:qwen/qwen3.8-27b x8
+Agent models used   : groq:openai/gpt-oss-120b x2, groq:openai/gpt-oss-20b x2
+  Out for this run: groq:openai/gpt-oss-120b (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f)
+
+[churn-ds] decision judge: The assistant correctly identifies the "Go" decision and explicitly lists all the must-have requirements (experience, churn modeling, SQL, A/B testing, presentation) as well as the nice-to-haves, perfectly matching the reference criteria.
+[churn-ds] step judge    : The score of 96 is within the sensible range of 80-100. The reason correctly identifies that all must-have and nice-to-have requirements are met, accurately reflecting the resume content without exaggeration or omission. The number and reason are fully consistent.
+
+[ios-engineer] decision judge: The assistant correctly identified the decision as "no-go" and accurately listed all the missing must-have requirements (Swift, SwiftUI/UIKit, App Store experience) as the primary reasons for the rejection, aligning perfectly with the reference.
+[ios-engineer] step judge    : The score of 4 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (Swift, SwiftUI/UIKit, App Store experience) are missing, while noting the absence of nice-to-haves as secondary. The number and reason agree, and all claims about the resume are factually accurate.
+
+[ml-infra] decision judge: The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-have requirements (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), aligning perfectly with the reference answer.
+[ml-infra] step judge    : The score of 5 is within the sensible range (5-40), the reason correctly identifies that all must-have requirements (Kubernetes, Go/C++, etc.) are missing while acknowledging the nice-to-have overlap (Python/ML), and all claims about the resume are factually accurate.
+
+[ai-engineer] decision judge: The decision is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph and cloud deployment) while acknowledging the met requirements (Python, SQL, RAG).
+[ai-engineer] step judge    : The score of 70 is within the sensible range of 55-80. The reason correctly identifies the missing must-haves (agents, cloud deployment) as significant penalties and the missing nice-to-have (healthcare) as minor, while acknowledging the candidate's relevant RAG experience. All claims about the resume are factually accurate, and the reasoning aligns with the assigned score.
+
+Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_results.json
