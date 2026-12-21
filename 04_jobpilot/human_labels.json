@@ -59,8 +59,8 @@
         "Healthcare data experience"
       ],
       "decision_label": "good",
-      "score_fit_label": "good",
-      "note": "A fair score is 45 to 55, since about half the must-haves are missing. With the go line at 70, that makes it a no-go."
+      "score_fit_label": "bad",
+      "note": "The no-go is right with the go line at 70, but the score should be slightly higher than 45."
     }
   ]
 }
