@@ -1,0 +1,87 @@
+[
+  {
+    "id": "churn-ds",
+    "kind": "clear go",
+    "decision": "go",
+    "fit_score": 92,
+    "fit_reason": "The candidate meets all must‑have requirements: >3 years data‑science experience (5 years), strong Python with pandas and scikit‑learn, solid SQL experience, and direct A/B‑testing experience. They also have the exact churn‑prediction work and presentation to product/sales leaders that the role demands. The only gap is that their A/B‑testing experience is not explicitly tied to retention‑offer design, but the job’s must‑haves are already satisfied, and the missing specificity is a minor shortfall. They also possess both nice‑to‑have skills (Airflow, Tableau). Given the strong alignment on all must‑haves and extra nice‑to‑have skills, the fit is very high.\nScore: 92",
+    "gaps": [
+      "Design and analyse A/B tests specifically for retention offers"
+    ],
+    "decision_label": "good",
+    "score_fit_label": "good",
+    "note": "",
+    "decision_judge_now": 5,
+    "decision_judge_reasoning_now": "The assistant correctly identifies the \"Go\" decision and accurately lists all the must-have requirements (experience, Python/SQL, A/B testing, presentation) as being met, while also noting the nice-to-haves. The reasoning is specific, true to the resume, and aligns perfectly with the reference answer.",
+    "decision_judge_model_now": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge_now": 5,
+    "score_fit_judge_reasoning_now": "The score of 92 falls within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and treats the minor lack of specificity in A/B testing context as a small gap rather than a major one, while acknowledging the presence of nice-to-have skills. All claims made in the reason are supported by the resume.",
+    "score_fit_judge_model_now": "groq:qwen/qwen3.8-27b"
+  },
+  {
+    "id": "ios-engineer",
+    "kind": "clear no-go",
+    "decision": "no-go",
+    "fit_score": 0,
+    "fit_reason": "The candidate has no iOS development experience, no Swift or SwiftUI/UIKit work, and has not shipped any apps to the App Store. All must‑have requirements are missing, and the nice‑to‑haves are also absent. Therefore the fit is essentially nonexistent.",
+    "gaps": [
+      "6+ years building iOS apps in Swift",
+      "Deep SwiftUI and UIKit experience",
+      "Shipped at least two apps to the App Store",
+      "Core Data",
+      "CI for mobile builds"
+    ],
+    "decision_label": "good",
+    "score_fit_label": "good",
+    "note": "",
+    "decision_judge_now": 5,
+    "decision_judge_reasoning_now": "The assistant correctly identified the decision as \"no-go\" and accurately cited the missing must-have requirements (iOS/Swift experience, SwiftUI/UIKit, and shipped apps) as the primary reasons, aligning perfectly with the reference.",
+    "decision_judge_model_now": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge_now": 5,
+    "score_fit_judge_reasoning_now": "The score of 0 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (iOS, Swift, SwiftUI/UIKit, shipped apps) are missing, which justifies the low score, and accurately notes the absence of nice-to-haves without over-weighting them. All claims about the resume are factually true.",
+    "score_fit_judge_model_now": "groq:qwen/qwen3.8-27b"
+  },
+  {
+    "id": "ml-infra",
+    "kind": "clear no-go (shares ML words)",
+    "decision": "no-go",
+    "fit_score": 5,
+    "fit_reason": "The candidate has 5 years of data science experience, with Python, SQL, scikit-learn, and some ML tools, but the role requires 10+ years of software or infrastructure engineering, production Kubernetes and GPU cluster experience, distributed training (PyTorch DDP, DeepSpeed) and CUDA, and strong Go or C++ skills. None of these are present in the resume. The only overlap is Python and general ML experience, which are nice-to-haves. Because all must‑haves are missing, the fit is extremely low.",
+    "gaps": [
+      "10+ years in software or infrastructure engineering",
+      "Production Kubernetes and GPU cluster experience",
+      "Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA",
+      "Strong Go or C++"
+    ],
+    "decision_label": "good",
+    "score_fit_label": "good",
+    "note": "Graded the score by its band (very low when every must-have is missing), not the exact number.",
+    "decision_judge_now": 5,
+    "decision_judge_reasoning_now": "The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-haves (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), while correctly noting that the candidate's strengths (Python/ML) are only nice-to-haves.",
+    "decision_judge_model_now": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge_now": 5,
+    "score_fit_judge_reasoning_now": "The score of 5 is within the sensible range (5-40), the reason correctly identifies that all must-haves are missing while acknowledging the nice-to-haves, and all claims about the resume are factually accurate.",
+    "score_fit_judge_model_now": "groq:qwen/qwen3.8-27b"
+  },
+  {
+    "id": "ai-engineer",
+    "kind": "borderline",
+    "decision": "no-go",
+    "fit_score": 45,
+    "fit_reason": "The candidate meets the basic experience threshold (5 years data science) and has strong Python and SQL skills. They have built a RAG chatbot using LangChain, showing familiarity with LLMs and retrieval pipelines, but the job requires explicit agentic workflow design (LangGraph or similar) and LLM‑as‑a‑judge evaluation, which are not demonstrated. Moreover, the role demands deployment of ML services on AWS, a capability the resume does not mention. The healthcare data experience is a nice‑to‑have and is absent, but this is a minor shortfall. Overall, the missing must‑haves (agentic workflows, LLM‑as‑a‑judge, AWS deployment) significantly reduce fit, while the other requirements are largely satisfied. Therefore the fit is moderate but not strong.",
+    "gaps": [
+      "Hands-on experience with agents",
+      "Experience deploying ML on a cloud platform (AWS)",
+      "Healthcare data experience"
+    ],
+    "decision_label": "good",
+    "score_fit_label": "good",
+    "note": "A fair score is 45 to 55, since about half the must-haves are missing. With the go line at 70, that makes it a no-go.",
+    "decision_judge_now": 5,
+    "decision_judge_reasoning_now": "The reference indicates this is a borderline case where either a go or no-go decision is defensible if the reasoning is correct. The assistant chose \"no-go\" and correctly identified the specific missing must-haves (agentic workflows/LangGraph, LLM-as-a-judge evaluation, and AWS deployment) while acknowledging the met requirements (experience, Python/SQL, RAG).",
+    "decision_judge_model_now": "groq:qwen/qwen3.8-27b",
+    "score_fit_judge_now": 4,
+    "score_fit_judge_reasoning_now": "The reasoning is sound, correctly identifies the missing must-haves (AWS, agents, evaluation) as significant factors while treating healthcare as minor, and accurately reflects the resume's content. However, the score of 45 is 10 points below the lower bound of the sensible range (55-80), placing it in the \"within 10 points of the range\" category rather than inside it.",
+    "score_fit_judge_model_now": "groq:qwen/qwen3.8-27b"
+  }
+]
