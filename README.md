@@ -10,7 +10,7 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
 | 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
 | 04 | JobPilot fit check | Custom state, structured output, conditional edge, faithfulness check | ✅ |
-| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ⏳ |
+| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | 🚧 built, not yet run on Groq |
 | 06 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
 | 07 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
 | 08 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
@@ -190,6 +190,37 @@ A run costs about 10 agent calls (11 if the AI engineer job is a no-go) and 10 j
 **Can the judges catch a bad answer?** (`04_jobpilot/plant_errors.py`). Your hand grades were nearly all "good", so the calibration can't show whether the judges ever say "bad". This check takes the graded answers and breaks them on purpose in five known ways: a flipped decision, a score far outside its band, a reason that claims experience the resume doesn't have, the right decision for the wrong reasons, and missing must-haves treated as minor. It then counts how many broken answers each judge marks bad. When a break doesn't touch a judge's part, that judge should still say good, which shows it isn't just saying "bad" to everything. Run it from **Actions → JobPilot planted-errors check → Run workflow**. It costs 10 judge calls, and results go to `04_jobpilot/last_plant.txt` and `plant_results.json`.
 
 **Can the bullets judge catch a bad bullet?** (`04_jobpilot/plant_bullets.py`). The same idea for bullets: 11 bullets written by hand for the churn and AI engineer jobs, good ones mixed with three kinds of bad ones: a made-up claim (a new tool, responsibility or result), a bullet that's true but unrelated to the job, and a vague rewrite that lost everything specific. Every planted bullet passes the code check first, so anything the judge catches is something code would have let through. Run it from **Actions → JobPilot planted-bullets check → Run workflow**. It costs 2 judge calls, and results go to `04_jobpilot/last_plant_bullets.txt` and `plant_bullets_results.json`.
+
+## 05 · Parallel tools
+
+Step 04 checks one resume against one job. Step 05 checks it against a whole folder of jobs **at the same time**, ranks them, and then tailors the resume for the best "go", again with the work spread out side by side.
+
+```
+START ──Send x N──► check_job ─┐        (one branch per job, all in one superstep)
+                    check_job ─┼──► rank ──Send x K──► tailor_one ─┐
+                    check_job ─┘     │                 tailor_one ─┴──► pick_best ──► END
+                                     └──(no go)──► END
+```
+
+```bash
+python 05_parallel/parallel_jobpilot.py                                       # sample resume + 4 sample jobs
+python 05_parallel/parallel_jobpilot.py --resume my_resume.txt --jobs my_jobs/ # your own (one .txt per job)
+MAX_CONCURRENCY=1 python 05_parallel/parallel_jobpilot.py                     # one at a time, to compare
+python 05_parallel/test_parallel.py                                           # offline test, fake model, no key
+```
+
+Each `check_job` branch is step 04's `find_gaps` and `score_fit`, with the same prompts and the same go line. Each `tailor_one` branch rewrites **one** bullet, rates how much it matters for the job (0 to 10), and runs step 04's faithfulness check. Only the way the work is spread out is new.
+
+- **Supersteps.** LangGraph runs a graph in rounds. Every node that is ready in a round runs at the same time, and the next round starts only when all of them have finished. So `rank` waits for every `check_job` without any waiting code: it simply belongs to the next round. The log prints each branch's superstep, so you can see all the jobs share one.
+- **`Send` (fan-out).** A conditional edge can return a *list* of `Send("node", input)`. Each one starts its own copy of the node with its own small input (one job, or one bullet). That's how the graph fans out to N branches when N is only known at run time.
+- **Reducers (fan-in).** All the branches write `results` in the same round. A plain field can take only one write per round, so LangGraph would refuse. `Annotated[list, operator.add]` tells it to join the lists instead, and every branch's result lands in state. `tailored_bullets` works the same way.
+- **Map, then reduce.** The bullet part is the classic pattern: *map* every bullet in parallel (rewrite and rate it), then *reduce* in one place (`pick_best` keeps the faithful ones rated 5 or more, most relevant first, at most 3).
+- **Max concurrency.** `config["max_concurrency"]` caps how many branches run at once (default 3, set with `MAX_CONCURRENCY`). It's config, not code, so the same graph can run 1 at a time or 10. The report shows the most branches that ran at once.
+- **Retries.** Each branch node has a `RetryPolicy`: when a branch fails with a short-lived error (a busy server, a per-minute limit, a dropped connection), LangGraph waits 2s, then 4s, and runs **that branch only** again, up to 3 tries. The other branches keep their results. A branch that still fails, or fails in a way waiting won't fix (every model out of daily quota, a bug), is recorded as "not checked" and the rest of the batch still finishes.
+
+**On Groq's free tier, the rate limit sets the pace.** Every branch shares one limiter (`AGENT_RPS`, 0.4 requests a second by default, shared by all candidate models), so parallel branches can't send requests faster than that. They still save time, because each branch's request is sent as soon as the limiter allows instead of waiting for the previous answer. The offline test shows the full speed-up, since its fake model has no rate limit.
+
+A run with the 4 sample jobs costs about 14 agent calls: 2 per job, plus 1 per resume bullet (6 in the sample) for the best go. `BULLETS_TRIED` (default 8) caps the bullet branches for a longer resume. Step 05 has no CI workflow, so pushing changes here never uses Groq quota.
 
 ## Tracing with Langfuse (optional)
 

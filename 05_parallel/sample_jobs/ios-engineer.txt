@@ -1,0 +1,9 @@
+Senior iOS Engineer, Pocketly (remote)
+What you will do
+- Build new features in our consumer iPhone app
+- Own app performance and crash rates
+What we are looking for
+- 6+ years building iOS apps in Swift
+- Deep SwiftUI and UIKit experience
+- Shipped at least two apps to the App Store
+- Nice to have: Core Data, CI for mobile builds

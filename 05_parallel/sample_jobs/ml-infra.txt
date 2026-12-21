@@ -1,0 +1,10 @@
+Staff ML Infrastructure Engineer, Vectorly (Bangalore)
+What you will do
+- Run our GPU training cluster on Kubernetes
+- Build distributed training and model serving systems in Go and C++
+What we are looking for
+- 10+ years in software or infrastructure engineering
+- Production Kubernetes and GPU cluster experience
+- Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA
+- Strong Go or C++
+- Nice to have: Python, ML experience

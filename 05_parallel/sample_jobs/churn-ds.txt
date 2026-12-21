@@ -1,0 +1,11 @@
+Data Scientist, Customer Retention, Lumen Telecom (Pune)
+What you will do
+- Build and improve churn prediction models in Python
+- Write SQL to pull and shape customer data
+- Design and analyse A/B tests for retention offers
+- Present results to product and sales leaders
+What we are looking for
+- 3+ years in data science
+- Strong Python (pandas, scikit-learn) and SQL
+- Experience with A/B testing
+- Nice to have: Airflow, Tableau

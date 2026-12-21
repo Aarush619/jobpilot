@@ -1,0 +1,18 @@
+Senior AI Engineer, Northwind Health (Bangalore, hybrid)
+
+About the role
+You will design and ship LLM-powered agents that help clinicians find answers in medical records.
+
+What you will do
+- Build agentic workflows with LangGraph or similar frameworks
+- Build retrieval (RAG) pipelines over large document sets and measure their quality
+- Set up evaluation for LLM systems, including LLM-as-a-judge
+- Deploy services on AWS and keep them reliable in production
+- Work with clinicians and product managers to turn needs into features
+
+What we are looking for
+- 4+ years in data science or ML engineering
+- Strong Python and SQL
+- Hands-on experience with LLMs, RAG and agents
+- Experience deploying ML on a cloud platform (AWS preferred)
+- Nice to have: healthcare data experience
