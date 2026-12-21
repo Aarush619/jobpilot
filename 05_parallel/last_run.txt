@@ -1,0 +1,46 @@
+[   0.0s] checking 4 jobs, at most 3 at once
+[   0.0s] ai-engineer: started (superstep 1, try 1/3, 1 running)
+[   0.0s] churn-ds: started (superstep 1, try 1/3, 2 running)
+[   0.0s] ios-engineer: started (superstep 1, try 1/3, 3 running)
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
+[  10.7s] churn-ds: done in 10.7s, score 98 -> go
+[  10.7s] ml-infra: started (superstep 1, try 1/3, 3 running)
+[  18.3s] ios-engineer: done in 18.3s, score 5 -> no-go
+[  20.9s] ai-engineer: done in 20.9s, score 30 -> no-go
+[  23.3s] ml-infra: done in 12.7s, score 5 -> no-go
+[  23.3s] rank: 4 of 4 jobs checked, best go: churn-ds
+[  23.3s] bullet 1: started (superstep 3, try 1/3, 1 running)
+[  23.3s] bullet 2: started (superstep 3, try 1/3, 2 running)
+[  23.3s] bullet 3: started (superstep 3, try 1/3, 3 running)
+[  25.8s] bullet 3: done, relevance 4/10
+[  25.8s] bullet 4: started (superstep 3, try 1/3, 3 running)
+[  33.3s] bullet 4: done, relevance 10/10
+[  33.3s] bullet 5: started (superstep 3, try 1/3, 3 running)
+[  40.3s] bullet 2: done, relevance 8/10
+[  40.3s] bullet 6: started (superstep 3, try 1/3, 3 running)
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
+[  43.5s] bullet 1: done, relevance 9/10
+[  46.9s] bullet 6: done, relevance 7/10
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
+[  48.0s] bullet 5: done, relevance 8/10
+[  48.0s] pick_best: 5 of 6 bullets usable, keeping 3
+
+=== RANKING (48.0s, at most 3 branches at once)
+1. churn-ds: 98/100 -> GO
+   The candidate meets every must‑have requirement: >3 years data‑science experience, churn prediction in Python, strong Python/pandas/scikit‑learn skills, SQL expertise, A/B‑test experience, and regular presentations to product/sales leaders. Additionally, they possess both nice‑to‑have skills (Airflow and Tableau). No gaps were identified, so the fit is essentially perfect.
+2. ai-engineer: 30/100 -> NO-GO
+   The candidate meets several core must‑haves: 5 years of data science/ML experience (exceeds the 4‑year requirement) and strong Python and SQL skills. They have built a RAG chatbot using LangChain and a vector DB, showing relevant retrieval experience. However, the job explicitly requires hands‑on experience with LLMs and agentic workflows (e.g., LangGraph), which the resume does not demonstrate. The candidate also lacks any mention of deploying ML services on AWS, a key must‑have for production reliability. These three missing must‑haves are critical and each would heavily penalize the fit. The only nice‑to‑have (healthcare data) is also absent, but that has a smaller impact. Given the strong penalties for the missing must‑haves, the overall fit is low, around 30 out of 100.
+3. ios-engineer: 5/100 -> NO-GO
+   The candidate's resume shows extensive data science experience (Python, SQL, ML, Airflow) but no evidence of any iOS development, Swift, SwiftUI, UIKit, or app shipping. All listed must‑have requirements (6+ years iOS in Swift, deep SwiftUI/UIKit, shipped two apps) are completely absent, which is a critical mismatch. Nice‑to‑haves (Core Data, CI for mobile builds) are also missing, but they matter less. Because the core technical qualifications are not met, the fit is extremely low.
+4. ml-infra: 5/100 -> NO-GO
+   The candidate is a data scientist with 5 years of experience, primarily in Python, SQL, and ML model building. The job requires 10+ years of software/infrastructure engineering, deep expertise in production Kubernetes, GPU clusters, distributed training frameworks, and strong Go or C++ skills. None of these must‑have requirements are met; the candidate lacks the required experience length, Kubernetes/GPU operations, Go/C++ proficiency, and distributed training/CUDA knowledge. Only a minor overlap exists in Python/ML experience, which is a nice‑to‑have. Because all must‑haves are missing, the fit is extremely low.
+
+Score: 5
+
+=== TAILORED BULLETS for churn-ds (best 3, most relevant first)
+- Presented model results to product and sales leaders each quarter  [relevance 10/10]
+    (from: Presented model results to product and sales leaders every quarter)
+- Built a churn prediction model in Python and scikit-learn that flagged 2,000 at‑risk accounts each month.  [relevance 9/10]
+    (from: Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month)
+- Migrated weekly sales reporting from Excel to a SQL and Airflow pipeline, reducing preparation time from 6 hours to 30 minutes  [relevance 8/10]
+    (from: Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes)
