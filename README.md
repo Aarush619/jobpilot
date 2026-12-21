@@ -10,7 +10,7 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
 | 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
 | 04 | JobPilot fit check | Custom state, structured output, conditional edge, faithfulness check | ✅ |
-| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | 🚧 offline test passes, not yet run on Groq |
+| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ✅ |
 | 06 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
 | 07 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
 | 08 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
@@ -221,6 +221,8 @@ Each `check_job` branch is step 04's `find_gaps` and `score_fit`, with the same 
 **On Groq's free tier, the rate limit sets the pace.** Every branch shares one limiter (`AGENT_RPS`, 0.4 requests a second by default, shared by all candidate models), so parallel branches can't send requests faster than that. They still save time, because each branch's request is sent as soon as the limiter allows instead of waiting for the previous answer. The offline test shows the full speed-up, since its fake model has no rate limit.
 
 A run with the 4 sample jobs costs about 14 agent calls: 2 per job, plus 1 per resume bullet (6 in the sample) for the best go. `BULLETS_TRIED` (default 8) caps the bullet branches for a longer resume. To run it on GitHub, use **Actions → Run JobPilot parallel (step 05) → Run workflow**. It runs by hand only, so pushing changes here never uses Groq quota. It runs the offline test first, then one real run, and commits the output to `05_parallel/last_run.txt`.
+
+**First run (21 Dec 2026):** the 4 jobs and 6 bullets took 48 seconds with at most 3 branches at once. Two bullet branches hit Groq's per-minute limit with 3 running, and the model failover handled it inside the call, so no branch needed a LangGraph retry. If that happens often, lower `MAX_CONCURRENCY`.
 
 ## Tracing with Langfuse (optional)
 
