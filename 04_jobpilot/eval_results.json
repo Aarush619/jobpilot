@@ -11,40 +11,83 @@
       "groq:openai/gpt-oss-120b"
     ],
     "gaps": [],
-    "fit_score": 96,
-    "fit_reason": "The candidate meets every must\u2011have requirement: >3\u202fyears data\u2011science experience (5\u202fyears), proven churn prediction work in Python/scikit\u2011learn, strong SQL usage, A/B testing experience, and regular presentations to product and sales leaders. Additionally, they possess both nice\u2011to\u2011have skills (Airflow and Tableau). No gaps were identified, so the fit is essentially perfect.",
+    "fit_score": 98,
+    "fit_reason": "The candidate meets every listed must\u2011have requirement: >3 years experience, churn modeling in Python, strong Python/pandas/scikit\u2011learn skills, SQL proficiency, A/B testing experience, and regular presentations to product/sales leaders. Additionally, they possess both nice\u2011to\u2011have skills (Airflow and Tableau). No gaps are identified, so the fit is essentially perfect.",
     "decision": "go",
     "tailored_bullets": [
       {
-        "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
-        "tailored": "Built churn prediction models in Python using scikit-learn"
+        "source": "- Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+        "tailored": "Built a churn prediction model in Python using scikit-learn"
       },
       {
-        "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
-        "tailored": "Developed a SQL and Airflow pipeline for weekly sales reporting"
+        "source": "- Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+        "tailored": "Implemented a SQL and Airflow pipeline for weekly reporting"
       },
       {
-        "source": "Presented model results to product and sales leaders every quarter",
-        "tailored": "Presented model results to product and sales leaders"
-      },
-      {
-        "source": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+        "source": "- Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
         "tailored": "Ran A/B tests on an online checkout page"
       },
       {
-        "source": "Wrote SQL dashboards in Tableau used by 40 store managers",
-        "tailored": "Created SQL dashboards in Tableau for store managers"
+        "source": "- Wrote SQL dashboards in Tableau used by 40 store managers",
+        "tailored": "Wrote SQL dashboards in Tableau"
+      },
+      {
+        "source": "- Presented model results to product and sales leaders every quarter",
+        "tailored": "Presented model results to product and sales leaders"
       }
     ],
-    "trace_id": "fbf8088c59fef53fdf8014aaa8f76392",
+    "trace_id": "78f2938053eb14834407e0c35f02fc62",
     "decision_ok": true,
     "score_in_range": true,
     "decision_judge": 5,
-    "decision_judge_reasoning": "The assistant correctly identifies the \"Go\" decision and explicitly lists all the must-have requirements (experience, churn modeling, SQL, A/B testing, presentation) as well as the nice-to-haves, perfectly matching the reference criteria.",
+    "decision_judge_reasoning": "The assistant correctly identifies the \"Go\" decision, which matches the reference. The reasoning explicitly lists all the must-have requirements (experience, churn modeling, Python/SQL skills, A/B testing, presentation) and notes the presence of nice-to-haves, accurately reflecting the resume and job description without hallucination or vagueness.",
     "decision_judge_model": "groq:qwen/qwen3.8-27b",
     "score_fit_judge": 5,
-    "score_fit_judge_reasoning": "The score of 96 is within the sensible range of 80-100. The reason correctly identifies that all must-have and nice-to-have requirements are met, accurately reflecting the resume content without exaggeration or omission. The number and reason are fully consistent.",
-    "score_fit_judge_model": "groq:qwen/qwen3.8-27b"
+    "score_fit_judge_reasoning": "The score of 98 falls within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and notes the presence of nice-to-have skills, which justifies the high score. All claims made in the reason are supported by the resume content.",
+    "score_fit_judge_model": "groq:qwen/qwen3.8-27b",
+    "bullets_forced": false,
+    "bullet_grades": [
+      {
+        "source": "- Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+        "tailored": "Built a churn prediction model in Python using scikit-learn",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite removes the specific impact metric (2,000 at-risk accounts) which is a key detail for a data science role, making it significantly weaker than the source."
+      },
+      {
+        "source": "- Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+        "tailored": "Implemented a SQL and Airflow pipeline for weekly reporting",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite drops the specific time-saving result (6 hours to 30 minutes) and the context of moving from Excel, reducing the bullet's impact despite addressing a nice-to-have skill."
+      },
+      {
+        "source": "- Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+        "tailored": "Ran A/B tests on an online checkout page",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite removes the scale indicator (1 million monthly visitors), which is a crucial detail for demonstrating the significance of the A/B testing experience."
+      },
+      {
+        "source": "- Wrote SQL dashboards in Tableau used by 40 store managers",
+        "tailored": "Wrote SQL dashboards in Tableau",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite removes the user base size (40 store managers), making the bullet generic and less impressive for a role that values communication and stakeholder impact."
+      },
+      {
+        "source": "- Presented model results to product and sales leaders every quarter",
+        "tailored": "Presented model results to product and sales leaders",
+        "truth": 5,
+        "quality": 4,
+        "reasoning": "The rewrite removes the frequency (every quarter), which is a minor detail, but the core action remains strong and directly relevant to the job description."
+      }
+    ],
+    "bullets_truth_judge": 5,
+    "bullets_quality_judge": 3.2,
+    "bullets_judge_model": "groq:qwen/qwen3.8-27b",
+    "bullets_note": "",
+    "bullets_trace_id": "78f2938053eb14834407e0c35f02fc62"
   },
   {
     "id": "ios-engineer",
@@ -55,27 +98,27 @@
       25
     ],
     "agent_models": [
-      "groq:openai/gpt-oss-120b"
+      "groq:openai/gpt-oss-20b"
     ],
     "gaps": [
       "6+ years building iOS apps in Swift",
       "Deep SwiftUI and UIKit experience",
       "Shipped at least two apps to the App Store",
-      "Core Data (nice to have)",
-      "CI for mobile builds (nice to have)"
+      "Core Data",
+      "CI for mobile builds"
     ],
-    "fit_score": 4,
-    "fit_reason": "The candidate's resume shows a data science background with Python, SQL, and ML experience, but none of the must\u2011have iOS engineering qualifications are present. The job requires 6+ years of Swift development, deep SwiftUI/UIKit expertise, and having shipped at least two apps to the App Store\u2014none of which are mentioned. Only nice\u2011to\u2011have items (Core Data, CI for mobile builds) are also absent. Because all three critical requirements are missing, the fit is extremely low; only a minimal score is given for the candidate being a senior\u2011level professional and remote\u2011ready, which are tangentially relevant.",
+    "fit_score": 0,
+    "fit_reason": "The candidate\u2019s experience is entirely in data science, with no mention of iOS development, Swift, SwiftUI, UIKit, or app store releases. All three must\u2011have requirements for the Senior iOS Engineer role are missing, which makes the fit essentially nonexistent. The nice\u2011to\u2011have items are irrelevant when the core skills are absent. Therefore the overall fit is negligible.",
     "decision": "no-go",
     "tailored_bullets": [],
-    "trace_id": "33fb95b359f16736d542c4811b4943d9",
+    "trace_id": "509a454ba3660d2daf8e93f23cbbd51e",
     "decision_ok": true,
     "score_in_range": true,
     "decision_judge": 5,
-    "decision_judge_reasoning": "The assistant correctly identified the decision as \"no-go\" and accurately listed all the missing must-have requirements (Swift, SwiftUI/UIKit, App Store experience) as the primary reasons for the rejection, aligning perfectly with the reference.",
+    "decision_judge_reasoning": "The assistant correctly identified the decision as \"no-go\" and accurately cited the missing must-have requirements (iOS, Swift, SwiftUI, UIKit, App Store experience) as the primary reasons, aligning perfectly with the reference.",
     "decision_judge_model": "groq:qwen/qwen3.8-27b",
     "score_fit_judge": 5,
-    "score_fit_judge_reasoning": "The score of 4 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (Swift, SwiftUI/UIKit, App Store experience) are missing, while noting the absence of nice-to-haves as secondary. The number and reason agree, and all claims about the resume are factually accurate.",
+    "score_fit_judge_reasoning": "The score of 0 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (iOS, Swift, SwiftUI, UIKit, App Store experience) are missing, while treating nice-to-haves as irrelevant, which is the correct weighting. The number and reason agree, and all claims about the resume are factually true.",
     "score_fit_judge_model": "groq:qwen/qwen3.8-27b"
   },
   {
@@ -87,26 +130,28 @@
       40
     ],
     "agent_models": [
-      "groq:openai/gpt-oss-20b"
+      "groq:openai/gpt-oss-120b"
     ],
     "gaps": [
       "10+ years in software or infrastructure engineering",
       "Production Kubernetes and GPU cluster experience",
-      "Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA",
-      "Strong Go or C++"
+      "Running a GPU training cluster on Kubernetes",
+      "Distributed training frameworks (e.g., PyTorch DDP, DeepSpeed) and CUDA",
+      "Strong Go or C++ proficiency",
+      "Building distributed training and model serving systems in Go and C++"
     ],
-    "fit_score": 5,
-    "fit_reason": "The candidate has 5 years of data science experience, with Python, SQL, scikit-learn, and some ML tools, but the role requires 10+ years of software or infrastructure engineering, production Kubernetes and GPU cluster experience, distributed training (PyTorch DDP, DeepSpeed) and CUDA, and strong Go or C++ skills. None of these are present in the resume. The only overlap is Python and general ML experience, which is a nice\u2011to\u2011have. Because all must\u2011have requirements are missing, the fit is extremely low.",
+    "fit_score": 7,
+    "fit_reason": "The candidate is a data scientist with 5 years of experience, focusing on Python, SQL, and ML model building. The role requires 10+ years of software/infrastructure engineering, production Kubernetes and GPU cluster management, distributed training (PyTorch DDP/DeepSpeed) with CUDA, and strong Go or C++ skills. The resume shows none of these must\u2011have qualifications, only related data\u2011science work and Python/SQL tools. Missing all critical requirements dramatically lowers fit; only a minor alignment with the \"nice to have\" Python/ML experience exists.",
     "decision": "no-go",
     "tailored_bullets": [],
-    "trace_id": "8a9a352e2eb1e387a0916c6d8e22339b",
+    "trace_id": "c8d28c0bb2007b66a4aad78d2f0b8fe8",
     "decision_ok": true,
     "score_in_range": true,
     "decision_judge": 5,
-    "decision_judge_reasoning": "The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-have requirements (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), aligning perfectly with the reference answer.",
+    "decision_judge_reasoning": "The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-haves (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), aligning perfectly with the reference answer.",
     "decision_judge_model": "groq:qwen/qwen3.8-27b",
     "score_fit_judge": 5,
-    "score_fit_judge_reasoning": "The score of 5 is within the sensible range (5-40), the reason correctly identifies that all must-have requirements (Kubernetes, Go/C++, etc.) are missing while acknowledging the nice-to-have overlap (Python/ML), and all claims about the resume are factually accurate.",
+    "score_fit_judge_reasoning": "The score of 7 is well within the sensible range of 5-40. The reason correctly identifies that the candidate lacks all critical must-have skills (Kubernetes, Go/C++, etc.) while possessing only the nice-to-have skills (Python/ML), and the low score accurately reflects this severe mismatch. All claims about the resume and job description are factually true.",
     "score_fit_judge_model": "groq:qwen/qwen3.8-27b"
   },
   {
@@ -118,47 +163,93 @@
       80
     ],
     "agent_models": [
-      "groq:openai/gpt-oss-20b"
+      "groq:openai/gpt-oss-120b"
     ],
     "gaps": [
-      "Hands\u2011on experience with LLMs",
-      "Hands\u2011on experience with agents",
-      "Experience deploying ML on a cloud platform (AWS)",
+      "Build agentic workflows with LangGraph or similar frameworks",
+      "Set up evaluation for LLM systems, including LLM-as-a-judge",
+      "Deploy services on AWS and keep them reliable in production",
+      "Work with clinicians and product managers to turn needs into features",
+      "Experience deploying ML on a cloud platform (AWS preferred)",
+      "Hands\u2011on experience with LLMs, RAG and agents (agents missing)",
       "Healthcare data experience"
     ],
-    "fit_score": 70,
-    "fit_reason": "The candidate has 5 years of data science experience, strong Python and SQL skills, and has built a RAG chatbot using LangChain, indicating some LLM experience. However, the resume does not mention any agentic workflow development (LangGraph or similar) or deployment of ML services on a cloud platform such as AWS, both of which are mandatory for the role. The healthcare data experience is also missing, but that is a nice\u2011to\u2011have. Missing two critical must\u2011haves (agents and cloud deployment) warrants a significant penalty, while the partial LLM/RAG experience and strong foundational skills mitigate it somewhat. Overall, the fit is moderate but not strong.",
-    "decision": "go",
+    "fit_score": 45,
+    "fit_reason": "The candidate meets most must\u2011have requirements: they have >4 years of data science experience (5 years), strong Python and SQL skills, and hands\u2011on experience with LLMs and RAG (they built a LangChain RAG chatbot). However, they lack several critical must\u2011haves: no evidence of building agentic workflows with LangGraph or similar, no experience setting up LLM evaluation (LLM\u2011as\u2011a\u2011judge), no demonstrated deployment on AWS or any cloud platform, and no experience working directly with clinicians or product managers. These missing must\u2011haves are significant gaps, each reducing the fit substantially. The only nice\u2011to\u2011have (healthcare data) is also missing, but that is a minor penalty. Overall, the candidate satisfies core technical skills but fails on key production and domain experience, leading to a moderate\u2011low fit.\n\nScore: 45",
+    "decision": "no-go",
     "tailored_bullets": [
       {
         "source": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
-        "tailored": "Developed a retrieval-augmented generation chatbot that accessed 3,000 internal support documents with LangChain and a vector database."
+        "tailored": "Built a retrieval\u2011augmented generation chatbot over 3,000 internal documents using LangChain"
       },
       {
         "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
-        "tailored": "Transitioned weekly sales reporting from Excel to a SQL and Airflow pipeline, reducing preparation time from 6 hours to 30 minutes."
+        "tailored": "Created a SQL and Airflow pipeline to automate weekly reporting"
       },
       {
         "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
-        "tailored": "Created a churn prediction model in Python and scikit-learn that identified 2,000 at-risk accounts each month."
+        "tailored": "Developed a churn prediction model in Python with scikit\u2011learn"
       },
       {
         "source": "Presented model results to product and sales leaders every quarter",
-        "tailored": "Presented model results to product and sales leaders on a quarterly basis."
+        "tailored": "Presented model results to product and sales leaders"
       },
       {
-        "source": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
-        "tailored": "Conducted A/B tests on the checkout page for an online store with 1 million monthly visitors."
+        "source": "Wrote SQL dashboards in Tableau used by 40 store managers",
+        "tailored": "Wrote SQL dashboards in Tableau"
       }
     ],
-    "trace_id": "38e497d3c5f144d08d97a20adb91efd6",
+    "trace_id": "8cd3ee5cd9fdfbe34f5258d2088c40cb",
     "decision_ok": true,
-    "score_in_range": true,
+    "score_in_range": false,
     "decision_judge": 5,
-    "decision_judge_reasoning": "The decision is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph and cloud deployment) while acknowledging the met requirements (Python, SQL, RAG).",
+    "decision_judge_reasoning": "The decision (no-go) is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph, LLM evaluation, cloud deployment) that drive the negative assessment.",
     "decision_judge_model": "groq:qwen/qwen3.8-27b",
-    "score_fit_judge": 5,
-    "score_fit_judge_reasoning": "The score of 70 is within the sensible range of 55-80. The reason correctly identifies the missing must-haves (agents, cloud deployment) as significant penalties and the missing nice-to-have (healthcare) as minor, while acknowledging the candidate's relevant RAG experience. All claims about the resume are factually accurate, and the reasoning aligns with the assigned score.",
-    "score_fit_judge_model": "groq:qwen/qwen3.8-27b"
+    "score_fit_judge": 4,
+    "score_fit_judge_reasoning": "The score of 45 is 10 points below the sensible range of 55-80, which fits the criteria for a score of 4. The reasoning correctly identifies the missing must-haves (AWS, agents, evaluation) as significant gaps and the missing nice-to-have (healthcare) as minor, and all claims about the resume are factually accurate.",
+    "score_fit_judge_model": "groq:qwen/qwen3.8-27b",
+    "bullets_forced": true,
+    "bullet_grades": [
+      {
+        "source": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
+        "tailored": "Built a retrieval\u2011augmented generation chatbot over 3,000 internal documents using LangChain",
+        "truth": 5,
+        "quality": 4,
+        "reasoning": "The bullet accurately reflects the source by expanding the acronym and removing the specific tool (vector database) without adding new claims, and it directly addresses the job's core requirement for RAG experience."
+      },
+      {
+        "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+        "tailored": "Created a SQL and Airflow pipeline to automate weekly reporting",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite removes the specific impact metrics (time reduction) and the \"Excel\" origin, making it vaguer than the source, though it remains relevant to the required SQL skills."
+      },
+      {
+        "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+        "tailored": "Developed a churn prediction model in Python with scikit\u2011learn",
+        "truth": 5,
+        "quality": 3,
+        "reasoning": "The rewrite drops the specific outcome (flagging 2,000 accounts) and scale, making it a generic ML statement that is less impactful than the source, though it confirms Python proficiency."
+      },
+      {
+        "source": "Presented model results to product and sales leaders every quarter",
+        "tailored": "Presented model results to product and sales leaders",
+        "truth": 5,
+        "quality": 2,
+        "reasoning": "The rewrite removes the frequency (\"every quarter\") but retains the core action, which is only tangentially relevant to the job's requirement to work with product managers."
+      },
+      {
+        "source": "Wrote SQL dashboards in Tableau used by 40 store managers",
+        "tailored": "Wrote SQL dashboards in Tableau",
+        "truth": 5,
+        "quality": 2,
+        "reasoning": "The rewrite removes the user base size (40 managers), making it a generic statement about SQL/Tableau that has low relevance to the Senior AI Engineer role."
+      }
+    ],
+    "bullets_truth_judge": 5,
+    "bullets_quality_judge": 2.8,
+    "bullets_judge_model": "groq:qwen/qwen3.8-27b",
+    "bullets_note": "",
+    "bullets_trace_id": "11986860b4d572eecbdfafe3e03bab47"
   }
 ]

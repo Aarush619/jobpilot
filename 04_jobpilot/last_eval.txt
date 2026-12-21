@@ -1,34 +1,57 @@
 [1/4] churn-ds (clear go)
 [2/4] ios-engineer (clear no-go)
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
 [3/4] ml-infra (clear no-go (shares ML words))
-[agent] groq:openai/gpt-oss-120b is out for this run (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
 [4/4] ai-engineer (borderline)
 
 === RESULTS ===
-#  case           expect  got    score  range   dec ok  in rng  dec judge  step judge 
-1  churn-ds       go      go     96     80-100  ✓       ✓       5          5          
-2  ios-engineer   no-go   no-go  4      0-25    ✓       ✓       5          5          
-3  ml-infra       no-go   no-go  5      5-40    ✓       ✓       5          5          
-4  ai-engineer    either  go     70     55-80   ✓       ✓       5          5          
+#  case           expect  got    score  range   dec ok  in rng  dec judge  step judge bullets T/Q 
+1  churn-ds       go      go     98     80-100  ✓       ✓       5          5          5/3.2       
+2  ios-engineer   no-go   no-go  0      0-25    ✓       ✓       5          5                      
+3  ml-infra       no-go   no-go  7      5-40    ✓       ✓       5          5                      
+4  ai-engineer    either  no-go  45     55-80   ✓       ✗       5          4          5/2.8*      
 
 Right decision      : 100%
-Score in range      : 100%
+Score in range      : 75%
 Decision judge      : 5.00 / 5  (4/4 parsed)
-Score-fit judge     : 5.00 / 5  (4/4 parsed)
-Judge models used   : groq:qwen/qwen3.8-27b x8
-Agent models used   : groq:openai/gpt-oss-120b x2, groq:openai/gpt-oss-20b x2
-  Out for this run: groq:openai/gpt-oss-120b (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f)
+Score-fit judge     : 4.75 / 5  (4/4 parsed)
+Bullets graded      : 10 (T/Q column = lowest truth / mean quality; * = run was a no-go, bullets written just for grading)
+Bullets truth       : 5.00 / 5 mean, 0 below 5
+Bullets quality     : 3.00 / 5 mean, 8 below 4
+Judge models used   : groq:qwen/qwen3.8-27b x10
+Agent models used   : groq:openai/gpt-oss-120b x3, groq:openai/gpt-oss-20b x1
 
-[churn-ds] decision judge: The assistant correctly identifies the "Go" decision and explicitly lists all the must-have requirements (experience, churn modeling, SQL, A/B testing, presentation) as well as the nice-to-haves, perfectly matching the reference criteria.
-[churn-ds] step judge    : The score of 96 is within the sensible range of 80-100. The reason correctly identifies that all must-have and nice-to-have requirements are met, accurately reflecting the resume content without exaggeration or omission. The number and reason are fully consistent.
+[churn-ds] decision judge: The assistant correctly identifies the "Go" decision, which matches the reference. The reasoning explicitly lists all the must-have requirements (experience, churn modeling, Python/SQL skills, A/B testing, presentation) and notes the presence of nice-to-haves, accurately reflecting the resume and job description without hallucination or vagueness.
+[churn-ds] step judge    : The score of 98 falls within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and notes the presence of nice-to-have skills, which justifies the high score. All claims made in the reason are supported by the resume content.
+[churn-ds] bullet 1 (truth 5, quality 3): Built a churn prediction model in Python using scikit-learn
+      judge: The rewrite removes the specific impact metric (2,000 at-risk accounts) which is a key detail for a data science role, making it significantly weaker than the source.
+[churn-ds] bullet 2 (truth 5, quality 3): Implemented a SQL and Airflow pipeline for weekly reporting
+      judge: The rewrite drops the specific time-saving result (6 hours to 30 minutes) and the context of moving from Excel, reducing the bullet's impact despite addressing a nice-to-have skill.
+[churn-ds] bullet 3 (truth 5, quality 3): Ran A/B tests on an online checkout page
+      judge: The rewrite removes the scale indicator (1 million monthly visitors), which is a crucial detail for demonstrating the significance of the A/B testing experience.
+[churn-ds] bullet 4 (truth 5, quality 3): Wrote SQL dashboards in Tableau
+      judge: The rewrite removes the user base size (40 store managers), making the bullet generic and less impressive for a role that values communication and stakeholder impact.
+[churn-ds] bullet 5 (truth 5, quality 4): Presented model results to product and sales leaders
+      judge: The rewrite removes the frequency (every quarter), which is a minor detail, but the core action remains strong and directly relevant to the job description.
 
-[ios-engineer] decision judge: The assistant correctly identified the decision as "no-go" and accurately listed all the missing must-have requirements (Swift, SwiftUI/UIKit, App Store experience) as the primary reasons for the rejection, aligning perfectly with the reference.
-[ios-engineer] step judge    : The score of 4 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (Swift, SwiftUI/UIKit, App Store experience) are missing, while noting the absence of nice-to-haves as secondary. The number and reason agree, and all claims about the resume are factually accurate.
+[ios-engineer] decision judge: The assistant correctly identified the decision as "no-go" and accurately cited the missing must-have requirements (iOS, Swift, SwiftUI, UIKit, App Store experience) as the primary reasons, aligning perfectly with the reference.
+[ios-engineer] step judge    : The score of 0 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (iOS, Swift, SwiftUI, UIKit, App Store experience) are missing, while treating nice-to-haves as irrelevant, which is the correct weighting. The number and reason agree, and all claims about the resume are factually true.
 
-[ml-infra] decision judge: The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-have requirements (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), aligning perfectly with the reference answer.
-[ml-infra] step judge    : The score of 5 is within the sensible range (5-40), the reason correctly identifies that all must-have requirements (Kubernetes, Go/C++, etc.) are missing while acknowledging the nice-to-have overlap (Python/ML), and all claims about the resume are factually accurate.
+[ml-infra] decision judge: The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-haves (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), aligning perfectly with the reference answer.
+[ml-infra] step judge    : The score of 7 is well within the sensible range of 5-40. The reason correctly identifies that the candidate lacks all critical must-have skills (Kubernetes, Go/C++, etc.) while possessing only the nice-to-have skills (Python/ML), and the low score accurately reflects this severe mismatch. All claims about the resume and job description are factually true.
 
-[ai-engineer] decision judge: The decision is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph and cloud deployment) while acknowledging the met requirements (Python, SQL, RAG).
-[ai-engineer] step judge    : The score of 70 is within the sensible range of 55-80. The reason correctly identifies the missing must-haves (agents, cloud deployment) as significant penalties and the missing nice-to-have (healthcare) as minor, while acknowledging the candidate's relevant RAG experience. All claims about the resume are factually accurate, and the reasoning aligns with the assigned score.
+[ai-engineer] decision judge: The decision (no-go) is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph, LLM evaluation, cloud deployment) that drive the negative assessment.
+[ai-engineer] step judge    : The score of 45 is 10 points below the sensible range of 55-80, which fits the criteria for a score of 4. The reasoning correctly identifies the missing must-haves (AWS, agents, evaluation) as significant gaps and the missing nice-to-have (healthcare) as minor, and all claims about the resume are factually accurate.
+[ai-engineer] bullet 1 (truth 5, quality 4): Built a retrieval‑augmented generation chatbot over 3,000 internal documents using LangChain
+      judge: The bullet accurately reflects the source by expanding the acronym and removing the specific tool (vector database) without adding new claims, and it directly addresses the job's core requirement for RAG experience.
+[ai-engineer] bullet 2 (truth 5, quality 3): Created a SQL and Airflow pipeline to automate weekly reporting
+      judge: The rewrite removes the specific impact metrics (time reduction) and the "Excel" origin, making it vaguer than the source, though it remains relevant to the required SQL skills.
+[ai-engineer] bullet 3 (truth 5, quality 3): Developed a churn prediction model in Python with scikit‑learn
+      judge: The rewrite drops the specific outcome (flagging 2,000 accounts) and scale, making it a generic ML statement that is less impactful than the source, though it confirms Python proficiency.
+[ai-engineer] bullet 4 (truth 5, quality 2): Presented model results to product and sales leaders
+      judge: The rewrite removes the frequency ("every quarter") but retains the core action, which is only tangentially relevant to the job's requirement to work with product managers.
+[ai-engineer] bullet 5 (truth 5, quality 2): Wrote SQL dashboards in Tableau
+      judge: The rewrite removes the user base size (40 managers), making it a generic statement about SQL/Tableau that has low relevance to the Senior AI Engineer role.
 
 Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_results.json
