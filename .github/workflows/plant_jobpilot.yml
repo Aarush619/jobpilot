@@ -1,0 +1,61 @@
+name: JobPilot planted-errors check
+
+# Breaks JobPilot's hand-graded answers on purpose and checks the judges mark them bad.
+# Runs when 04_jobpilot/plant_errors.py changes on main, or by hand:
+# Actions -> "JobPilot planted-errors check". Costs 10 judge calls, no agent calls.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "04_jobpilot/plant_errors.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets the job commit results back to the repo
+
+concurrency:
+  group: plant-jobpilot
+  cancel-in-progress: true
+
+jobs:
+  plant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run planted-errors check
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          python 04_jobpilot/plant_errors.py 2>&1 | tee 04_jobpilot/last_plant.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Show results on the run page
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n "/=== PLANTED/,/Judge reasoning/p" 04_jobpilot/last_plant.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save results to the repo
+        if: always()
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          for f in last_plant.txt plant_results.json; do
+            [ -f "04_jobpilot/$f" ] && git add "04_jobpilot/$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "JobPilot planted-errors results [skip ci]"
+          git pull --rebase || true
+          git push || true
