@@ -68,6 +68,10 @@ def classify(err: Exception) -> str:
     if status == 429 or "rate limit" in text or "resource_exhausted" in text or "quota" in text:
         daily = any(s in text for s in ("per day", "(rpd)", "(tpd)", "daily", "quota"))
         return "dead" if daily else "skip"
+    # A one-off bad reply (the model skipped the required tool call, or wrote broken JSON)
+    # says nothing about tomorrow's calls: skip the model for this call only.
+    if any(s in text for s in ("tool_use_failed", "json_validate_failed", "output_parse_failed")):
+        return "skip"
     # Any other 4xx (no access, retired model, bad key, 402 "needs a subscription" from
     # Mistral...) means this model won't work today: move on rather than crash the run.
     if (status and 400 <= status < 500) or any(s in text for s in (
