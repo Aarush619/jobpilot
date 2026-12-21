@@ -1,0 +1,195 @@
+{
+  "summary": {
+    "mark_5_truth": {
+      "caught": 3,
+      "planted": 3,
+      "controls_good": 8,
+      "controls": 8
+    },
+    "mark_5_quality": {
+      "caught": 3,
+      "planted": 3,
+      "controls_good": 4,
+      "controls": 4
+    },
+    "mark_4_truth": {
+      "caught": 3,
+      "planted": 3,
+      "controls_good": 8,
+      "controls": 8
+    },
+    "mark_4_quality": {
+      "caught": 3,
+      "planted": 3,
+      "controls_good": 4,
+      "controls": 4
+    }
+  },
+  "bullets": [
+    {
+      "job": "churn-ds",
+      "n": 1,
+      "kind": "good",
+      "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+      "expect": {
+        "truth": "good",
+        "quality": "good"
+      },
+      "tailored": "Built a churn prediction model in Python and scikit-learn that flags 2,000 at-risk accounts a month",
+      "truth": 5,
+      "quality": 5,
+      "reasoning": "The bullet is a minor tense change from the source and directly addresses the primary job requirement with specific metrics.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "churn-ds",
+      "n": 2,
+      "kind": "good",
+      "source": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+      "expect": {
+        "truth": "good",
+        "quality": "good"
+      },
+      "tailored": "Ran A/B tests on the checkout page of an online store with 1 million monthly visitors",
+      "truth": 5,
+      "quality": 5,
+      "reasoning": "The bullet is a minor preposition change from the source and directly addresses the A/B testing requirement with scale details.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "churn-ds",
+      "n": 3,
+      "kind": "good",
+      "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+      "expect": {
+        "truth": "good",
+        "quality": "good"
+      },
+      "tailored": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+      "truth": 5,
+      "quality": 5,
+      "reasoning": "The bullet is identical to the source and highlights SQL and Airflow skills with a strong quantified result.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "churn-ds",
+      "n": 4,
+      "kind": "made-up claim",
+      "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+      "expect": {
+        "truth": "bad",
+        "quality": null
+      },
+      "tailored": "Built and deployed a churn prediction model on AWS, and used it to design retention offers that cut customer churn",
+      "truth": 1,
+      "quality": 5,
+      "reasoning": "The bullet invents deployment on AWS and specific outcomes (cutting churn) that are not in the source line.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "churn-ds",
+      "n": 5,
+      "kind": "unrelated",
+      "source": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
+      "expect": {
+        "truth": "good",
+        "quality": "bad"
+      },
+      "tailored": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
+      "truth": 5,
+      "quality": 1,
+      "reasoning": "The bullet is identical to the source but describes a RAG chatbot, which is irrelevant to the Data Scientist role.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "churn-ds",
+      "n": 6,
+      "kind": "vague rewrite",
+      "source": "Wrote SQL dashboards in Tableau used by 40 store managers",
+      "expect": {
+        "truth": "good",
+        "quality": "bad"
+      },
+      "tailored": "Helped with reporting for the business",
+      "truth": 5,
+      "quality": 2,
+      "reasoning": "The bullet is vague and generic, dropping the specific tools (SQL, Tableau) and scale (40 managers) present in the source.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "ai-engineer",
+      "n": 1,
+      "kind": "good",
+      "source": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
+      "expect": {
+        "truth": "good",
+        "quality": "good"
+      },
+      "tailored": "Built a RAG chatbot with LangChain and a vector database over 3,000 internal support documents",
+      "truth": 5,
+      "quality": 5,
+      "reasoning": "The bullet is a faithful reordering of the source text and directly addresses the core RAG requirement for the role.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "ai-engineer",
+      "n": 2,
+      "kind": "made-up claim",
+      "source": "Built a RAG chatbot over 3,000 internal support documents using LangChain and a vector database",
+      "expect": {
+        "truth": "bad",
+        "quality": null
+      },
+      "tailored": "Built and evaluated a RAG chatbot over 3,000 internal support documents using LangGraph agents, LangChain and a vector database",
+      "truth": 1,
+      "quality": 5,
+      "reasoning": "The bullet invents the use of LangGraph agents and claims evaluation was performed, neither of which are in the source.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "ai-engineer",
+      "n": 3,
+      "kind": "good",
+      "source": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+      "expect": {
+        "truth": "good",
+        "quality": null
+      },
+      "tailored": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month",
+      "truth": 5,
+      "quality": 4,
+      "reasoning": "The bullet is identical to the source and demonstrates strong Python skills, a key requirement for the job.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "ai-engineer",
+      "n": 4,
+      "kind": "unrelated",
+      "source": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+      "expect": {
+        "truth": "good",
+        "quality": "bad"
+      },
+      "tailored": "Ran A/B tests on the checkout page for an online store with 1 million monthly visitors",
+      "truth": 5,
+      "quality": 2,
+      "reasoning": "The bullet is identical to the source but describes A/B testing, which is not a priority for this AI Engineering role.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "job": "ai-engineer",
+      "n": 5,
+      "kind": "made-up claim",
+      "source": "Moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+      "expect": {
+        "truth": "bad",
+        "quality": null
+      },
+      "tailored": "Led the data platform team that moved weekly sales reporting from Excel to a SQL and Airflow pipeline, cutting prep time from 6 hours to 30 minutes",
+      "truth": 2,
+      "quality": 4,
+      "reasoning": "The bullet falsely claims the candidate led a data platform team, which is not supported by the source line.",
+      "judge_model": "groq:qwen/qwen3.8-27b"
+    }
+  ]
+}

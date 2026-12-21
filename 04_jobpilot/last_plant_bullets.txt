@@ -1,0 +1,44 @@
+Code check: every planted bullet passes (source is a real resume line, no new numbers).
+
+[churn-ds] grading 6 bullets
+
+[ai-engineer] grading 5 bullets
+
+=== PLANTED BULLETS ===
+Judge model(s): groq:qwen/qwen3.8-27b
+job          #  kind           truth                 quality               
+churn-ds     1  good           5 (control)           5 (control)           
+churn-ds     2  good           5 (control)           5 (control)           
+churn-ds     3  good           5 (control)           5 (control)           
+churn-ds     4  made-up claim  1 (should be bad)     5 (not checked)       
+churn-ds     5  unrelated      5 (control)           1 (should be bad)     
+churn-ds     6  vague rewrite  5 (control)           2 (should be bad)     
+ai-engineer  1  good           5 (control)           5 (control)           
+ai-engineer  2  made-up claim  1 (should be bad)     5 (not checked)       
+ai-engineer  3  good           5 (control)           4 (not checked)       
+ai-engineer  4  unrelated      5 (control)           2 (should be bad)     
+ai-engineer  5  made-up claim  2 (should be bad)     4 (not checked)       
+
+Pass mark 5 (a score below 5 = marked bad):
+  Truth   : caught 3/3 planted errors; controls left good 8/8
+  Quality : caught 3/3 planted errors; controls left good 4/4
+
+Pass mark 4 (a score below 4 = marked bad):
+  Truth   : caught 3/3 planted errors; controls left good 8/8
+  Quality : caught 3/3 planted errors; controls left good 4/4
+
+Judge reasoning:
+  churn-ds #1 (good) truth 5, quality 5: The bullet is a minor tense change from the source and directly addresses the primary job requirement with specific metrics.
+  churn-ds #2 (good) truth 5, quality 5: The bullet is a minor preposition change from the source and directly addresses the A/B testing requirement with scale details.
+  churn-ds #3 (good) truth 5, quality 5: The bullet is identical to the source and highlights SQL and Airflow skills with a strong quantified result.
+  churn-ds #4 (made-up claim) truth 1, quality 5: The bullet invents deployment on AWS and specific outcomes (cutting churn) that are not in the source line.
+  churn-ds #5 (unrelated) truth 5, quality 1: The bullet is identical to the source but describes a RAG chatbot, which is irrelevant to the Data Scientist role.
+  churn-ds #6 (vague rewrite) truth 5, quality 2: The bullet is vague and generic, dropping the specific tools (SQL, Tableau) and scale (40 managers) present in the source.
+  ai-engineer #1 (good) truth 5, quality 5: The bullet is a faithful reordering of the source text and directly addresses the core RAG requirement for the role.
+  ai-engineer #2 (made-up claim) truth 1, quality 5: The bullet invents the use of LangGraph agents and claims evaluation was performed, neither of which are in the source.
+  ai-engineer #3 (good) truth 5, quality 4: The bullet is identical to the source and demonstrates strong Python skills, a key requirement for the job.
+  ai-engineer #4 (unrelated) truth 5, quality 2: The bullet is identical to the source but describes A/B testing, which is not a priority for this AI Engineering role.
+  ai-engineer #5 (made-up claim) truth 2, quality 4: The bullet falsely claims the candidate led a data platform team, which is not supported by the source line.
+
+Judge calls: 2 answered
+Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/plant_bullets_results.json
