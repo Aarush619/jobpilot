@@ -10,8 +10,8 @@
       "gaps": [
         "Design and analyse A/B tests specifically for retention offers"
       ],
-      "decision_label": null,
-      "score_fit_label": null,
+      "decision_label": "good",
+      "score_fit_label": "good",
       "note": ""
     },
     {
@@ -27,8 +27,8 @@
         "Core Data",
         "CI for mobile builds"
       ],
-      "decision_label": null,
-      "score_fit_label": null,
+      "decision_label": "good",
+      "score_fit_label": "good",
       "note": ""
     },
     {
@@ -43,9 +43,9 @@
         "Distributed training (e.g. PyTorch DDP, DeepSpeed) and CUDA",
         "Strong Go or C++"
       ],
-      "decision_label": null,
-      "score_fit_label": null,
-      "note": ""
+      "decision_label": "good",
+      "score_fit_label": "good",
+      "note": "Graded the score by its band (very low when every must-have is missing), not the exact number."
     },
     {
       "id": "ai-engineer",
@@ -58,9 +58,9 @@
         "Experience deploying ML on a cloud platform (AWS)",
         "Healthcare data experience"
       ],
-      "decision_label": null,
-      "score_fit_label": null,
-      "note": ""
+      "decision_label": "good",
+      "score_fit_label": "good",
+      "note": "A fair score is 45 to 55, since about half the must-haves are missing. With the go line at 70, that makes it a no-go."
     }
   ]
 }
