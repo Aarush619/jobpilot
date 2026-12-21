@@ -128,10 +128,12 @@ _T0 = time.monotonic()
 _running = 0
 _peak = 0
 _lock = threading.Lock()
+_print_lock = threading.Lock()
 
 
 def log(text: str):
-    print(f"[{time.monotonic() - _T0:6.1f}s] {text}", flush=True)
+    with _print_lock:  # one line at a time, so lines from parallel branches don't mix
+        print(f"[{time.monotonic() - _T0:6.1f}s] {text}", flush=True)
 
 
 class _Running:

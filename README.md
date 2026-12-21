@@ -10,7 +10,7 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | 02 | Human approval | `interrupt`, `Command(resume=…)`, `Command(goto=…)` | ✅ |
 | 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
 | 04 | JobPilot fit check | Custom state, structured output, conditional edge, faithfulness check | ✅ |
-| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | 🚧 built, not yet run on Groq |
+| 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | 🚧 offline test passes, not yet run on Groq |
 | 06 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
 | 07 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
 | 08 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
