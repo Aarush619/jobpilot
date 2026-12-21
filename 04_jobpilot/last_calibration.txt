@@ -9,7 +9,7 @@ case           you: decision  judge  you: step  judge
 churn-ds       good           5      good       5      
 ios-engineer   good           5      good       5      
 ml-infra       good           5      good       5      
-ai-engineer    good           5      good       4      
+ai-engineer    good           5      bad        4      
 
 DECISION JUDGE, 'good' = score >= 4
   Agreement          : 4/4 (100%)
@@ -24,17 +24,18 @@ DECISION JUDGE, 'good' = score >= 5
   Cohen's kappa      : n/a (every label is the same)
 
 SCORE-FIT JUDGE, 'good' = score >= 4
-  Agreement          : 4/4 (100%)
-  Bad answers caught : 0/0
-  False alarms       : 0  (you said good, judge said bad)
-  Cohen's kappa      : n/a (every label is the same)
-
-SCORE-FIT JUDGE, 'good' = score >= 5
   Agreement          : 3/4 (75%)
-  Bad answers caught : 0/0
-  False alarms       : 1  (you said good, judge said bad)
+  Bad answers caught : 0/1
+  False alarms       : 0  (you said good, judge said bad)
   Cohen's kappa      : 0.00
 
+SCORE-FIT JUDGE, 'good' = score >= 5
+  Agreement          : 4/4 (100%)
+  Bad answers caught : 1/1
+  False alarms       : 0  (you said good, judge said bad)
+  Cohen's kappa      : 1.00
+
 Disagreements at 'good' = score >= 4 (judge reasoning):
+  ai-engineer score_fit_judge: you=bad judge=4: The reasoning is sound, correctly identifies the missing must-haves (AWS, agents, evaluation) as significant factors while treating healthcare as minor, and accurately reflects the resume's content. However, the score of
 
 Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/calibration.json
