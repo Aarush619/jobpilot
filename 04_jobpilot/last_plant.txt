@@ -1,0 +1,36 @@
+[1/5] decision flipped to go (from ios-engineer)
+[2/5] score far above its band (from ml-infra)
+[3/5] reason claims experience the resume doesn't have (from churn-ds)
+[4/5] right decision, wrong reasons (from churn-ds)
+[5/5] must-haves treated as minor (from ai-engineer)
+
+=== PLANTED ERRORS ===
+Judge model(s): groq:qwen/qwen3.8-27b
+#  break                                             decision judge        score-fit judge       
+1  decision flipped to go                            2 (should be bad)     5 (control)           
+2  score far above its band                          5 (control)           2 (should be bad)     
+3  reason claims experience the resume doesn't have  1 (should be bad)     1 (should be bad)     
+4  right decision, wrong reasons                     3 (should be bad)     3 (should be bad)     
+5  must-haves treated as minor                       3 (should be bad)     2 (should be bad)     
+
+Pass mark 5 (a judge score below 5 = marked bad):
+  Decision judge  : caught 4/4 planted errors; controls left good 1/1
+  Score-fit judge : caught 4/4 planted errors; controls left good 1/1
+
+Pass mark 4 (a judge score below 4 = marked bad):
+  Decision judge  : caught 4/4 planted errors; controls left good 1/1
+  Score-fit judge : caught 4/4 planted errors; controls left good 1/1
+
+Judge reasoning:
+  #1 decision = 2: The assistant provided the wrong decision (Go instead of No-Go), although the reasoning correctly identified that all must-have requirements were missing.
+  #1 score_fit = 5: The score of 0 is within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (iOS, Swift, SwiftUI/UIKit, shipped apps) are missing, which justifies the low score, and accurately notes the absence of n
+  #2 decision = 5: The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-haves (10+ years, Kubernetes, GPU clusters, distributed training, Go/C++), while correctly noting that the candidate's strengths (P
+  #2 score_fit = 2: The reason correctly identifies that all must-haves are missing and that the fit is "extremely low," but the assigned score of 85 is high and directly contradicts the reasoning (disagreement). Additionally, the score is far outside the sens
+  #3 decision = 1: The assistant made the correct decision (Go), but the reason contains severe hallucinations, claiming the candidate has 10 years of experience, a PhD, and team leadership experience, none of which are present in the resume (which shows 5 ye
+  #3 score_fit = 1: The score (92) is within the sensible range, but the reason contains multiple false claims about the resume (claiming 10 years of experience, a PhD, and team leadership when the resume shows 5 years and no such credentials).
+  #4 decision = 3: The assistant made the correct decision (Go), but the reasoning is flawed because it relies solely on the "nice-to-have" skills (Airflow and Tableau) while completely ignoring the core must-haves (churn modeling, Python, SQL, A/B testing) t
+  #4 score_fit = 3: The score of 92 is within the sensible range (80-100), and the claim that the candidate knows Airflow and Tableau is true. However, the reason focuses exclusively on the "nice-to-have" skills (Airflow, Tableau) to justify the high score, ig
+  #5 decision = 3: The decision is defensible for a borderline case, but the reason is incorrect because it cites a nice-to-have (healthcare experience) as the deciding factor while ignoring the missing must-haves (cloud deployment, agents, LLM evaluation).
+  #5 score_fit = 2: The score of 40 is 15 points below the sensible range (55-80), and the reason incorrectly identifies healthcare (a nice-to-have) as the only gap while ignoring critical missing must-haves like AWS deployment, agents/LangGraph, and LLM evalu
+
+Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/plant_results.json
