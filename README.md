@@ -170,18 +170,26 @@ Each run is graded four ways:
 | `score_in_range` | Plain code | Is the fit score inside the expected range? |
 | `decision_judge` (1–5) | LLM judge | The **final answer**: right call, for the right reasons? |
 | `score_fit_judge` (1–5) | LLM judge | The **score_fit step** alone: sensible number, must-haves weighed above nice-to-haves, number and reason agree? |
+| `bullets_truth_judge` (1–5) | LLM judge | The **tailor_bullets step**, bullet by bullet: does each bullet say only what its source resume line says? The run gets its **lowest** bullet, since one made-up bullet makes a resume unsafe to send. |
+| `bullets_quality_judge` (1–5) | LLM judge | Same bullets: is each one a strong bullet for this job's must-haves, specific, keeping the numbers that made it strong? The run gets the **mean**. |
 
 Why judge the step as well as the final answer? A run can land on the right decision with a bad step behind it, for example a no-go with a score of 65 and a reason that only lists nice-to-haves. The step score shows *where* a run went wrong.
 
-The judges are reference-guided (each case says what a good answer looks like), write their reasoning before the score, and use the same failover judge as the weather eval (`03_evals/judge.py`). When Langfuse is on, all four scores are pinned to each run's trace, so you can sort by a low score and open the run behind it.
+The judges are reference-guided (each case says what a good answer looks like), write their reasoning before the score, and use the same failover judge as the weather eval (`03_evals/judge.py`). When Langfuse is on, every score is pinned to the run's trace (bullets written just for grading get their own trace), so you can sort by a low score and open the run behind it.
 
-A run costs about 10 agent calls and 8 judge calls. If the agent's daily quota runs out partway, the cases it couldn't run are listed as "agent failed" and the rest are still graded.
+**Why a bullets judge when there's already a code check?** The code check in `jobpilot.py` drops a bullet whose source isn't a real resume line, or that adds a number. It can't see a new tool, a made-up responsibility like "led the team", a bullet that's true but beside the point, or a rewrite that lost the details. The bullets judge grades only the bullets that got past the code check, so it covers exactly that gap. It grades all of a run's bullets in one call, against a short reference of what good bullets for that job should lead with.
+
+Only a go gets bullets, so the two jobs with a bullets reference (the churn role and the borderline AI engineer role) get bullets written even when the run says no-go: the eval runs the tailor_bullets step on its own, once, and marks those bullets with `*`. That gives about 10 bullets a run.
+
+A run costs about 10 agent calls (11 if the AI engineer job is a no-go) and 10 judge calls. If the agent's daily quota runs out partway, the cases it couldn't run are listed as "agent failed" and the rest are still graded.
 
 **Hand labels.** After the first complete run, the eval saved that run's answers to `04_jobpilot/human_labels.json` with every label empty. Later runs never overwrite it, so the answers you grade stay fixed. For each job, set `decision_label` (the final go / no-go and its reason) and `score_fit_label` (the score_fit step's number and reason) to `"good"` or `"bad"` by your own judgement. `note` is optional. The eval never fills them in.
 
 **Comparing the judges with your grades** (`04_jobpilot/calibrate_jobpilot.py`). Once every label is filled in, this re-grades the same frozen answers with both judges and prints agreement, bad answers caught and Cohen's kappa for each judge, at two pass marks (score 4+ and score 5). It runs on GitHub by itself when `human_labels.json` changes on main, or from **Actions → Calibrate JobPilot judges → Run workflow**, and commits `04_jobpilot/last_calibration.txt` and `calibration.json`. It costs 8 judge calls, and it stops before calling a judge if any label is still empty. With only four answers, one disagreement moves the numbers a lot, so treat them as a first look.
 
 **Can the judges catch a bad answer?** (`04_jobpilot/plant_errors.py`). Your hand grades were nearly all "good", so the calibration can't show whether the judges ever say "bad". This check takes the graded answers and breaks them on purpose in five known ways: a flipped decision, a score far outside its band, a reason that claims experience the resume doesn't have, the right decision for the wrong reasons, and missing must-haves treated as minor. It then counts how many broken answers each judge marks bad. When a break doesn't touch a judge's part, that judge should still say good, which shows it isn't just saying "bad" to everything. Run it from **Actions → JobPilot planted-errors check → Run workflow**. It costs 10 judge calls, and results go to `04_jobpilot/last_plant.txt` and `plant_results.json`.
+
+**Can the bullets judge catch a bad bullet?** (`04_jobpilot/plant_bullets.py`). The same idea for bullets: 11 bullets written by hand for the churn and AI engineer jobs, good ones mixed with three kinds of bad ones: a made-up claim (a new tool, responsibility or result), a bullet that's true but unrelated to the job, and a vague rewrite that lost everything specific. Every planted bullet passes the code check first, so anything the judge catches is something code would have let through. Run it from **Actions → JobPilot planted-bullets check → Run workflow**. It costs 2 judge calls, and results go to `04_jobpilot/last_plant_bullets.txt` and `plant_bullets_results.json`.
 
 ## Tracing with Langfuse (optional)
 

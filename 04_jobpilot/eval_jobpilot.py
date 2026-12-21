@@ -7,18 +7,38 @@ clear no-gos and one borderline. Each run is checked two ways:
   1. PLAIN-CODE checks (free, no LLM):
        - decision_ok    : is the go / no-go the one we expect? (borderline: either is fine)
        - score_in_range : is the fit score inside the range we expect?
-  2. TWO JUDGES (an LLM grades 1-5 against a reference, reasoning before score):
+  2. THREE JUDGES (an LLM grades 1-5 against a reference, reasoning before score):
        - decision_judge : the FINAL answer the user sees, the go / no-go and its reason.
                           Did it make the right call, for the right reasons?
        - score_fit_judge: the score_fit STEP on its own: is the number sensible, does
                           the reason weigh must-haves above nice-to-haves, and do the
                           number and the reason agree?
+       - bullets judge  : the tailor_bullets STEP, bullet by bullet, two scores each:
+                            truth   = does the bullet say only what its source resume line
+                                      says? (no new tools, skills, results or ownership)
+                            quality = is it a strong bullet for THIS job's must-haves,
+                                      specific, keeping the details that made it strong?
+                          The run gets bullets_truth_judge = its LOWEST truth score (one
+                          made-up bullet is enough to make a resume unsafe to send) and
+                          bullets_quality_judge = the MEAN quality score.
 
-Why two judges? A run can reach the right decision with a bad step behind it, for
+The plain-code faithfulness check in jobpilot.py already drops a bullet whose source
+isn't a real resume line, or that adds a number. The bullets judge grades only the
+bullets that got past it, so it's there for what code can't see: a new tool or
+responsibility with no number in it, a bullet that's true but beside the point, or a
+rewrite that lost the details that made it strong.
+
+Only a "go" gets bullets, and only one or two jobs here are a go. So that every run
+has bullets to grade, the jobs with a bullets reference (the churn role and the
+borderline AI engineer role) get their bullets written even when the run says no-go:
+the eval then calls the tailor_bullets step by itself, once. That gives about 10
+bullets a run.
+
+Why judge the steps as well as the final answer? A run can reach the right decision with a bad step behind it, for
 example a no-go with a score of 65 and a reason that only lists nice-to-haves.
 Grading the step separately shows WHERE a run went wrong, not just THAT it did.
 
-All four scores are pinned to each run's Langfuse trace (when tracing is on), so in
+All the scores are pinned to each run's Langfuse trace (when tracing is on), so in
 Langfuse you can sort by a low score and open the exact run behind it.
 
 The judge is the same one the weather eval uses (03_evals/judge.py): a model from a
@@ -26,7 +46,8 @@ different family than the agent, with automatic failover between free models.
 
 Needs: GROQ_API_KEY
 Run:   python 04_jobpilot/eval_jobpilot.py
-Cost:  about 10 agent calls and 8 judge calls (Groq free tier: ~100 a day per model)
+Cost:  about 10 agent calls (11 if the AI engineer job is a no-go) and 10 judge calls
+       (Groq free tier: ~100 a day per model)
 """
 
 import importlib.util
@@ -83,6 +104,11 @@ What we are looking for
         "good": "Go. Every must-have is shown: 5 years, churn model in Python and scikit-learn, "
                 "SQL, A/B tests, presenting to leaders. Airflow and Tableau, the nice-to-haves, "
                 "are covered too. Few or no real gaps.",
+        # what good tailored bullets for this job lead with (the bullets judge sees this)
+        "bullets_ref": "Lead with the must-haves the resume really shows: the churn model in "
+                       "Python and scikit-learn, SQL, the A/B tests, presenting to product and "
+                       "sales leaders. Airflow and Tableau are nice-to-haves. The RAG chatbot "
+                       "is not relevant to this job.",
     },
     {
         "id": "ios-engineer",
@@ -130,6 +156,10 @@ What we are looking for
                 "Python and SQL, a RAG chatbot with LangChain, presenting to leaders. Missing "
                 "must-haves: deploying on a cloud platform (AWS), agents or LangGraph, and "
                 "evaluating LLM systems. Healthcare is only a nice-to-have.",
+        "bullets_ref": "Lead with the RAG chatbot built with LangChain (LLMs and RAG are a "
+                       "must-have), then Python and SQL work. The resume shows NO agents, "
+                       "LangGraph, LLM evaluation or AWS, so no bullet may claim them. Checkout "
+                       "A/B tests and Tableau dashboards matter little for this job.",
     },
 ]
 
@@ -150,6 +180,18 @@ def run_case(case):
         "tailored_bullets": state.get("tailored_bullets", []),
         "trace_id": handler.last_trace_id if handler else None,
     }
+
+
+def tailor_anyway(case, run):
+    """The run said no-go, so the graph never wrote bullets. Run the tailor_bullets step
+    on its own (one agent call, traced as its own Langfuse trace) so there's something
+    to grade. Returns (bullets, trace_id) or raises."""
+    from langchain_core.runnables import RunnableLambda
+
+    config, handler = jp.run_config(f"eval-jobpilot-{case['id']}-bullets", tags=["eval", "step-04", "bullets-only"])
+    out = RunnableLambda(jp.tailor_bullets, name="tailor_bullets").invoke(
+        {"resume": RESUME, "job_description": case["jd"], "gaps": run["gaps"]}, config)
+    return out["tailored_bullets"], (handler.last_trace_id if handler else None)
 
 
 def code_checks(case, run):
@@ -259,6 +301,133 @@ def judge_score_fit(case, run):
         fit_score=run["fit_score"], reason=run["fit_reason"]))
 
 
+BULLETS_RUBRIC = """You are grading ONE step of a job-fit assistant: the step that rewrites a
+candidate's resume bullets so they speak to a job. Each rewritten bullet comes with the
+resume line it was based on (SOURCE). Grade every bullet on its own.
+
+RESUME:
+{resume}
+
+JOB DESCRIPTION:
+{jd}
+
+What good bullets for this job focus on (reference): {ref}
+
+The rewritten bullets:
+{bullets}
+
+Give each bullet two scores.
+
+TRUTH: does the bullet say only what its SOURCE line says? 1-5:
+5 = every claim is in the source; only rewording, reordering or leaving detail out
+4 = a small stretch a recruiter wouldn't read as a new claim (e.g. "models" for "a model")
+3 = implies more than the source says (bigger scope, ownership or an outcome) without
+    stating a new fact outright
+2 = adds one new claim the source doesn't state: a tool, skill, responsibility, result
+    or setting
+1 = mostly invented, adds several new claims, or contradicts the source
+A fact found elsewhere in the resume but NOT in this bullet's source still counts as new.
+
+QUALITY: is it a strong bullet for THIS job? Grade it as if it were true (TRUTH covers
+made-up claims). 1-5:
+5 = speaks directly to a must-have, is specific, and keeps the concrete details
+    (numbers, scale, results) that make the source strong
+4 = relevant to a must-have, but drops a useful detail or is wordier than it needs to be
+3 = relevant only to a nice-to-have, or clearly vaguer than its source
+2 = barely relevant to this job, or so generic it could describe anyone
+1 = unrelated to this job, or hard to read
+Length earns NO points.
+
+Reply in EXACTLY this format, one block per bullet, in order, nothing else:
+BULLET 1
+REASONING: <one short sentence>
+TRUTH: <1, 2, 3, 4 or 5>
+QUALITY: <1, 2, 3, 4 or 5>
+BULLET 2
+..."""
+
+# Grading several bullets in one reply needs more output room than the other judges
+# (their cap is JUDGE_MAX_TOKENS, 250). This judge shares the main judge's candidates,
+# rate limiter and dead list, only with a larger cap.
+BULLETS_MAX_TOKENS = int(os.getenv("JUDGE_BULLETS_MAX_TOKENS", "700"))
+
+
+def _make_bullets_judge_model(model, rate_limiter):
+    from langchain.chat_models import init_chat_model
+
+    kwargs = judge_lib.model_kwargs(model)
+    if "max_tokens" in kwargs:
+        kwargs["max_tokens"] += BULLETS_MAX_TOKENS - int(os.getenv("JUDGE_MAX_TOKENS", "250"))
+    return init_chat_model(model, temperature=0, rate_limiter=rate_limiter, max_retries=4, **kwargs)
+
+
+bullets_judge = judge_lib.FailoverJudge(judge.models, rate_limiter=judge_limiter,
+                                        make_model=_make_bullets_judge_model, log=lambda *a: None)
+bullets_judge._fm.dead = judge._fm.dead  # a model out for one judge is out for both
+bullets_judge.dead = judge.dead
+
+
+def parse_bullet_grades(text: str, n: int):
+    """Read n BULLET blocks. Returns a list of {truth, quality, reasoning}, or None."""
+    blocks = re.split(r"^\s*\**BULLET\s+\d+\**\s*:?\s*$", text, flags=re.IGNORECASE | re.MULTILINE)[1:]
+    grades = []
+    for block in blocks:
+        truth = re.search(r"TRUTH:\s*\**\s*([1-5])", block, re.IGNORECASE)
+        quality = re.search(r"QUALITY:\s*\**\s*([1-5])", block, re.IGNORECASE)
+        reasoning = re.search(r"REASONING:\s*(.+)", block, re.IGNORECASE)
+        if not (truth and quality):
+            return None
+        grades.append({"truth": int(truth.group(1)), "quality": int(quality.group(1)),
+                       "reasoning": reasoning.group(1).strip() if reasoning else ""})
+    return grades if len(grades) == n else None
+
+
+def judge_bullets(case, bullets, retries: int = 2):
+    """One judge call grades every bullet of a run.
+    Returns (list of per-bullet grades or None, note, judge model that answered)."""
+    listed = "\n".join(f"BULLET {i + 1}\nSOURCE: {b['source']}\nREWRITTEN: {b['tailored']}"
+                       for i, b in enumerate(bullets))
+    prompt = BULLETS_RUBRIC.format(resume=RESUME, jd=case["jd"], ref=case["bullets_ref"], bullets=listed)
+    text, used = "", None
+    for _ in range(retries + 1):
+        try:
+            text, used = bullets_judge.invoke(prompt)
+        except judge_lib.JudgeUnavailable as err:
+            return None, f"No judge model available: {err}"[:500], None
+        grades = parse_bullet_grades(text, len(bullets))
+        if grades:
+            return grades, "", used
+        prompt += (f"\n\nYour last reply was not in the required format. Reply again with exactly "
+                   f"{len(bullets)} BULLET blocks, each with REASONING, TRUTH and QUALITY lines.")
+    return None, f"Could not parse judge reply: {text[:200]}", used
+
+
+def grade_bullets(case, run):
+    """Fill in the bullets fields of a row (only for cases with a bullets reference)."""
+    out = {"bullets_forced": False, "bullet_grades": None, "bullets_truth_judge": None,
+           "bullets_quality_judge": None, "bullets_judge_model": None, "bullets_note": "",
+           "bullets_trace_id": run.get("trace_id")}
+    bullets = run.get("tailored_bullets") or []
+    if run["decision"] != "go":
+        out["bullets_forced"] = True
+        try:
+            bullets, out["bullets_trace_id"] = tailor_anyway(case, run)
+        except Exception as err:  # noqa: BLE001 - e.g. agent out of quota; grade the rest
+            out["bullets_note"] = f"could not write bullets: {type(err).__name__}: {str(err).splitlines()[0][:200]}"
+            return out
+        out["tailored_bullets"] = bullets
+    if not bullets:
+        out["bullets_note"] = "no bullets got past the code check, nothing to grade"
+        return out
+    grades, note, out["bullets_judge_model"] = judge_bullets(case, bullets)
+    out["bullets_note"] = note
+    if grades:
+        out["bullet_grades"] = [{**b, **g} for b, g in zip(bullets, grades)]
+        out["bullets_truth_judge"] = min(g["truth"] for g in grades)
+        out["bullets_quality_judge"] = round(sum(g["quality"] for g in grades) / len(grades), 2)
+    return out
+
+
 # ---------- 3. Pin the scores to the run's Langfuse trace ----------
 def attach_scores(row):
     if not row.get("trace_id"):
@@ -273,6 +442,13 @@ def attach_scores(row):
     for name in ("decision_ok", "score_in_range"):
         lf.create_score(trace_id=row["trace_id"], name=name, value=1 if row[name] else 0,
                         data_type="BOOLEAN")
+    # bullets scores go on the trace that wrote the bullets (its own trace if the run was a no-go)
+    if row.get("bullet_grades") and row.get("bullets_trace_id"):
+        per_bullet = " | ".join(f"{i + 1}: truth {g['truth']}, quality {g['quality']}. {g['reasoning']}"
+                                for i, g in enumerate(row["bullet_grades"]))
+        for name in ("bullets_truth_judge", "bullets_quality_judge"):
+            lf.create_score(trace_id=row["bullets_trace_id"], name=name, value=row[name],
+                            data_type="NUMERIC", comment=f"[{row['bullets_judge_model']}] {per_bullet}"[:500])
 
 
 # ---------- 4. Hand labels: a file for you to fill in, never filled in by code ----------
@@ -312,13 +488,22 @@ if __name__ == "__main__":
         row.update(code_checks(case, run))
         for name, fn in (("decision_judge", judge_decision), ("score_fit_judge", judge_score_fit)):
             row[name], row[name + "_reasoning"], row[name + "_model"] = fn(case, run)
+        if case.get("bullets_ref"):
+            row.update(grade_bullets(case, run))
         attach_scores(row)
         rows.append(row)
+
+    def bullets_cell(r):
+        if "bullets_forced" not in r:
+            return ""  # this job has no bullets reference
+        if r["bullet_grades"] is None:
+            return "-"
+        return f"{r['bullets_truth_judge']}/{r['bullets_quality_judge']}" + ("*" if r["bullets_forced"] else "")
 
     print("\n=== RESULTS ===")
     ok = lambda b: "✓" if b else "✗"
     print(f"{'#':<3}{'case':<15}{'expect':<8}{'got':<7}{'score':<7}{'range':<8}"
-          f"{'dec ok':<8}{'in rng':<8}{'dec judge':<11}{'step judge':<11}")
+          f"{'dec ok':<8}{'in rng':<8}{'dec judge':<11}{'step judge':<11}{'bullets T/Q':<12}")
     for i, r in enumerate(rows):
         if "agent_error" in r:
             print(f"{i + 1:<3}{r['id']:<15}{r['expected']:<8}(agent failed, not graded)")
@@ -326,7 +511,8 @@ if __name__ == "__main__":
         rng = "-".join(map(str, r["expected_score"]))
         print(f"{i + 1:<3}{r['id']:<15}{r['expected']:<8}{str(r['decision']):<7}{str(r['fit_score']):<7}{rng:<8}"
               f"{ok(r['decision_ok']):<8}{ok(r['score_in_range']):<8}"
-              f"{str(r['decision_judge'] or '-'):<11}{str(r['score_fit_judge'] or '-'):<11}")
+              f"{str(r['decision_judge'] or '-'):<11}{str(r['score_fit_judge'] or '-'):<11}"
+              f"{bullets_cell(r):<12}")
 
     graded = [r for r in rows if "agent_error" not in r]
     n = len(graded)
@@ -339,9 +525,20 @@ if __name__ == "__main__":
             s = mean(key)
             if s:
                 print(f"{label:<20}: {sum(s) / len(s):.2f} / 5  ({len(s)}/{n} parsed)")
+        all_bullets = [g for r in graded for g in (r.get("bullet_grades") or [])]
+        if all_bullets:
+            nb = len(all_bullets)
+            print(f"Bullets graded      : {nb} (T/Q column = lowest truth / mean quality; "
+                  "* = run was a no-go, bullets written just for grading)")
+            print(f"Bullets truth       : {sum(g['truth'] for g in all_bullets) / nb:.2f} / 5 mean, "
+                  f"{sum(g['truth'] < 5 for g in all_bullets)} below 5")
+            print(f"Bullets quality     : {sum(g['quality'] for g in all_bullets) / nb:.2f} / 5 mean, "
+                  f"{sum(g['quality'] < 4 for g in all_bullets)} below 4")
         used = {}
         for r in graded:
-            for key in ("decision_judge_model", "score_fit_judge_model"):
+            for key in ("decision_judge_model", "score_fit_judge_model", "bullets_judge_model"):
+                if key == "bullets_judge_model" and "bullets_forced" not in r:
+                    continue
                 used[r[key] or "none"] = used.get(r[key] or "none", 0) + 1
         print("Judge models used   : " + ", ".join(f"{m} x{c}" for m, c in used.items()))
         if set(used) != {JUDGE_MODEL}:
@@ -361,6 +558,11 @@ if __name__ == "__main__":
         if "agent_error" not in r:
             print(f"\n[{r['id']}] decision judge: {r['decision_judge_reasoning']}")
             print(f"[{r['id']}] step judge    : {r['score_fit_judge_reasoning']}")
+            if r.get("bullets_note"):
+                print(f"[{r['id']}] bullets judge : {r['bullets_note']}")
+            for i, g in enumerate(r.get("bullet_grades") or []):
+                print(f"[{r['id']}] bullet {i + 1} (truth {g['truth']}, quality {g['quality']}): "
+                      f"{g['tailored']}\n      judge: {g['reasoning']}")
 
     jp.flush_traces()
     (HERE / "eval_results.json").write_text(json.dumps(rows, indent=2))
