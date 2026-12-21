@@ -1,0 +1,62 @@
+name: Calibrate JobPilot judges
+
+# Compares the JobPilot judges with Aarush's hand labels (04_jobpilot/human_labels.json).
+# Runs when that file changes on main, or by hand: Actions -> "Calibrate JobPilot judges".
+# Costs 8 judge calls and no agent calls. If any label is still empty, it stops before
+# calling a judge, so an unfinished file costs nothing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "04_jobpilot/human_labels.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets the job commit results back to the repo
+
+concurrency:
+  group: calibrate-jobpilot
+  cancel-in-progress: true
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Compare judges with hand labels
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          python 04_jobpilot/calibrate_jobpilot.py 2>&1 | tee 04_jobpilot/last_calibration.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Show results on the run page
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat 04_jobpilot/last_calibration.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save results to the repo
+        if: always()
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          for f in last_calibration.txt calibration.json; do
+            [ -f "04_jobpilot/$f" ] && git add "04_jobpilot/$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "JobPilot calibration results [skip ci]"
+          git pull --rebase || true
+          git push || true

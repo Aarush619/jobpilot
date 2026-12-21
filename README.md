@@ -177,7 +177,9 @@ The judges are reference-guided (each case says what a good answer looks like), 
 
 A run costs about 10 agent calls and 8 judge calls. If the agent's daily quota runs out partway, the cases it couldn't run are listed as "agent failed" and the rest are still graded.
 
-**Hand labels.** After the first complete run, the eval saves that run's answers to `04_jobpilot/human_labels.json` with every label empty. Fill in `decision_label` and `score_fit_label` as `"good"` or `"bad"` by your own judgement. The eval never fills them in, and later runs never overwrite the file. Once labelled, they can be used to calibrate these judges the same way as the weather judge.
+**Hand labels.** After the first complete run, the eval saved that run's answers to `04_jobpilot/human_labels.json` with every label empty. Later runs never overwrite it, so the answers you grade stay fixed. For each job, set `decision_label` (the final go / no-go and its reason) and `score_fit_label` (the score_fit step's number and reason) to `"good"` or `"bad"` by your own judgement. `note` is optional. The eval never fills them in.
+
+**Comparing the judges with your grades** (`04_jobpilot/calibrate_jobpilot.py`). Once every label is filled in, this re-grades the same frozen answers with both judges and prints agreement, bad answers caught and Cohen's kappa for each judge, at two pass marks (score 4+ and score 5). It runs on GitHub by itself when `human_labels.json` changes on main, or from **Actions → Calibrate JobPilot judges → Run workflow**, and commits `04_jobpilot/last_calibration.txt` and `calibration.json`. It costs 8 judge calls, and it stops before calling a judge if any label is still empty. With only four answers, one disagreement moves the numbers a lot, so treat them as a first look.
 
 ## Tracing with Langfuse (optional)
 
