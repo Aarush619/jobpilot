@@ -26,6 +26,9 @@ New ideas in this step:
   really be in the resume, a quoted phrase must really be in the job post).
 - Many readers, one writer: workers only read and take notes. Everything that changes
   the result (the gaps, the score, the bullets) is written by one step at a time.
+- Fail soft: a worker that hits a short-lived error is retried (as in step 05). If it still
+  fails, the job carries on without it: gap finding uses what the other workers found, and
+  the result says which research is missing, so you know that score rests on less.
 
 The workers have no tools and no web access yet: they read only the job post and the
 resume. So the company worker reports what the post itself says about the company and lists
@@ -240,6 +243,7 @@ class PlannedState(TypedDict, total=False):
     plan_notes: list[str]     # what check_plan changed, if anything
     # Workers run in the same superstep and all write here. operator.add joins their lists.
     research: Annotated[list[dict], operator.add]
+    missing_research: list[str]  # workers that failed for good: the score rests on less
     # The rest is written by one step at a time, as in step 04.
     gaps: list[str]
     fit_score: int
@@ -376,6 +380,11 @@ def research_notes(research_list: list[dict]) -> str:
 
 def find_gaps(state: PlannedState):
     """Step 04's gap finding, now with the workers' notes in front of it."""
+    missing = [r["worker"] for r in state.get("research") or [] if "error" in r]
+    if missing:
+        log(f"find_gaps: going on without {', '.join(missing)} (failed)")
+    gone = (f"These workers failed, so their research is missing: {', '.join(missing)}. "
+            "Don't guess what they would have found.\n\n") if missing else ""
     prompt = (
         "Compare this resume with this job description. List each requirement in the job "
         "description that the resume gives NO evidence for. Don't list things the resume "
@@ -383,12 +392,12 @@ def find_gaps(state: PlannedState):
         "notes below. Use them as leads: a must-have with no resume evidence, a level the "
         "resume is below, or missing domain knowledge is usually a gap. The resume and the job "
         "post are still the final word.\n\n"
-        f"RESEARCH NOTES:\n{research_notes(state.get('research') or [])}\n\n"
+        f"RESEARCH NOTES:\n{research_notes(state.get('research') or [])}\n\n{gone}"
         f"RESUME:\n{state['resume']}\n\nJOB DESCRIPTION:\n{state['job_description']}"
     )
     result = jp.model.with_structured_output(jp.Gaps).invoke(prompt)
     log(f"find_gaps: {len(result.gaps)} gaps")
-    return {"gaps": result.gaps}
+    return {"gaps": result.gaps, "missing_research": missing}
 
 
 def score_fit(state: PlannedState):
@@ -460,6 +469,9 @@ def print_report(job_id: str, state: PlannedState):
     for g in state.get("gaps") or ["(none)"]:
         print(f"   - {g}")
     print(f"Fit: {state['fit_score']}/100 -> {state['decision'].upper()}. {state['fit_reason']}")
+    if state.get("missing_research"):
+        print(f"Note: scored WITHOUT {', '.join(state['missing_research'])} research (it failed), "
+              "so this score rests on less than planned.")
     if state["decision"] == "go":
         print("Tailored bullets:")
         for b in state.get("tailored_bullets") or []:

@@ -12,8 +12,9 @@ It checks that:
   - the chosen workers run side by side, and max_concurrency caps them
   - the code checks clear a resume line or job-post phrase that isn't really there
   - gap finding runs once, after all the workers, and reads every worker's notes
-  - a worker that fails once with a short-lived error is retried; one that fails for good
-    is recorded, and the job is still scored
+  - fail soft: a worker that fails once with a short-lived error is retried and works; one
+    that keeps failing, or fails with a bug, is recorded, the job is still scored with the
+    other workers' notes, and the result says which research is missing
   - a go still gets step 04's tailored bullets, and a no-go doesn't
 
 Run:   python 06_planner/test_planner.py
@@ -49,6 +50,7 @@ PLANS = {
     "Empty Co": [],                                                    # nothing valid
     "Company Co": ["company", "must_haves"],                           # picks the always-on worker
     "Flaky Co": ["must_haves"],
+    "Down Co": ["must_haves"],                                         # company keeps failing
     "Broken Co": ["must_haves", "seniority"],
 }
 SCORES = {"Lumen Telecom": 85, "Quillstack": 55}
@@ -83,6 +85,8 @@ class _FakeView:
             if company == "Flaky Co" and name == "CompanySignals" and p.flaky_failures == 0:
                 p.flaky_failures += 1
                 raise jp.llm_failover.AllModelsUnavailable("fake: every model busy for this call")
+            if company == "Down Co" and name == "CompanySignals":
+                raise jp.llm_failover.AllModelsUnavailable("fake: still busy, every try")
         if company == "Broken Co" and name == "Seniority":
             raise ValueError("fake: a bug, not worth retrying")
         time.sleep(CALL_SECONDS)
@@ -214,11 +218,27 @@ state, m = run(fake_job("Flaky Co"))
 check(m.count("CompanySignals") == 2
       and "findings" in next(r for r in state["research"] if r["worker"] == "company"),
       "a worker with a short-lived error was retried and then worked")
+check(state.get("missing_research") == [], "nothing flagged missing when the retry worked")
+
+import contextlib, io  # noqa: E402
+state, m = run(fake_job("Down Co"))
+check(m.count("CompanySignals") == pl.MAX_ATTEMPTS,
+      f"a worker that keeps failing was tried {pl.MAX_ATTEMPTS} times, then given up")
+check(state.get("missing_research") == ["company"] and "fit_score" in state,
+      "the job carried on and was scored, with company flagged as missing")
+gap_prompt = next(p for n, c, p in m.prompts if n == "Gaps")
+check("[must_haves]" in gap_prompt and "research is missing: company" in gap_prompt,
+      "gap finding used the other notes and was told company research is missing")
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    pl.print_report("down-co", state)
+check("scored WITHOUT company research" in out.getvalue(), "the report flags the missing research")
 state, m = run(fake_job("Broken Co"))
 errors = [r for r in state["research"] if "error" in r]
 check(len(errors) == 1 and errors[0]["worker"] == "seniority" and m.count("Seniority") == 1,
       "a broken worker was recorded, not retried")
 check("fit_score" in state and m.count("Gaps") == 1, "the job was still scored without it")
+check(state.get("missing_research") == ["seniority"], "and the result flags seniority as missing")
 
 print("\nALL PASSED" if not failures else f"\n{len(failures)} FAILED")
 raise SystemExit(1 if failures else 0)
