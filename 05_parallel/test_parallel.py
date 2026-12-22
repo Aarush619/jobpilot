@@ -8,8 +8,10 @@ It checks that:
   - max_concurrency caps how many branches run at once
   - a branch that fails once with a short-lived error is retried, and only that branch
   - a branch that fails for good is recorded as an error, and the others still finish
-  - the bullet fan-out runs one branch per bullet for the best go, the faithfulness check
-    drops a bullet that adds a number, and pick_best keeps the most relevant few
+  - the bullet fan-out runs one branch per bullet for the best go, the code checks drop a
+    bullet that adds a number and a bullet that loses one, and pick_best keeps the most
+    relevant few
+  - the keep-the-numbers rule is in the prompt each bullet branch sends
 
 Run:   python 05_parallel/test_parallel.py
 """
@@ -42,6 +44,7 @@ class FakeModel:
         self.models, self.dead, self.used = ["fake"], {}, []
         self.calls = []
         self.flaky_failures = 0
+        self.bullet_prompts = []
         self._lock = threading.Lock()
 
     def with_structured_output(self, schema):
@@ -71,8 +74,11 @@ class _FakeView:
         if name == "OneBullet":
             bullet = prompt.split("BULLET:\n", 1)[1].split("\n\nJOB DESCRIPTION", 1)[0]
             relevance = 3 if "A/B" in bullet else 8 if "Python" in bullet else 6
+            p.bullet_prompts.append(prompt)
             if "churn" in bullet.lower():  # adds a number the bullet doesn't have
                 return self.schema(tailored=bullet + " for 99% of customers", relevance=9)
+            if "Tableau" in bullet:  # loses a number: "used by 40 store managers" is gone
+                return self.schema(tailored="Built SQL dashboards in Tableau", relevance=9)
             return self.schema(tailored="Reworded: " + bullet, relevance=relevance)
         raise AssertionError(f"unexpected form {name}")
 
@@ -107,13 +113,18 @@ bullets = state.get("tailored_bullets") or []
 best = state.get("best_bullets") or []
 n_bullets = len(pj.resume_bullets(RESUME))
 check(len(bullets) == n_bullets, f"one bullet branch per resume bullet ({len(bullets)} of {n_bullets})")
-check(any(not b["kept"] and "churn" in b["source"].lower() for b in bullets),
+check(any(not b["kept"] and "churn" in b["source"].lower() and "adds" in b["problem"] for b in bullets),
       "the bullet that added a number was dropped by the faithfulness check")
+check(any(not b["kept"] and "Tableau" in b["source"] and b["problem"].endswith(": 40") for b in bullets),
+      "the bullet that lost a number (40 managers) was dropped by the numbers check")
+check(jp.model.bullet_prompts and all(jp.KEEP_NUMBERS_RULE in p for p in jp.model.bullet_prompts),
+      "every bullet prompt carries the keep-the-numbers rule")
 check(0 < len(best) <= pj.MAX_BULLETS, f"pick_best kept at most {pj.MAX_BULLETS} ({len(best)})")
 check(all(b["kept"] and b["relevance"] >= pj.MIN_RELEVANCE for b in best),
       "only faithful, relevant bullets were kept")
-check(not any("churn" in b["source"].lower() or "A/B" in b["source"] for b in best),
-      "the unfaithful and the low-relevance bullets were left out")
+check(not any("churn" in b["source"].lower() or "Tableau" in b["source"] or "A/B" in b["source"]
+              for b in best),
+      "the unfaithful, the number-losing and the low-relevance bullets were left out")
 check([b["relevance"] for b in best] == sorted((b["relevance"] for b in best), reverse=True),
       "kept bullets are most relevant first")
 parallel_seconds = state["seconds"]

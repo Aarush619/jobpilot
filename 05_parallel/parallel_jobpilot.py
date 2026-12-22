@@ -29,8 +29,9 @@ New ideas in this step:
   that still fails after the last try is recorded as an error instead of stopping the
   whole batch.
 
-The nodes reuse step 04's find_gaps and score_fit (same prompts, same go line) and its
-faithfulness check, so the only new thing here is how the work is spread out.
+The nodes reuse step 04's find_gaps and score_fit (same prompts, same go line), its
+keep-the-numbers rule and its code checks (faithful, and keeps every number), so the only
+new thing here is how the work is spread out.
 
 Run:   python 05_parallel/parallel_jobpilot.py                       # sample resume + 4 sample jobs
 Yours: python 05_parallel/parallel_jobpilot.py --resume my_resume.txt --jobs my_jobs/
@@ -227,21 +228,23 @@ def fan_out_bullets(state: BatchState):
 
 
 class OneBullet(BaseModel):
-    tailored: str = Field(description="The rewritten bullet, using only facts from the original.")
+    tailored: str = Field(description="The rewritten bullet, using only facts from the original "
+                          "and keeping every number in it.")
     relevance: int = Field(ge=0, le=10, description="How much this bullet matters for this job, "
                            "0 (not at all) to 10 (it shows a must-have).")
 
 
 def tailor_one(task: BulletTask, config: RunnableConfig, runtime: Runtime):
     """One branch per bullet: rewrite ONE bullet and rate how much it matters to the job,
-    then run step 04's faithfulness check on it."""
+    then run step 04's code checks on it (faithful, and keeps every number)."""
     name = f"bullet {task['index'] + 1}"
     with _Running() as now:
         log(f"{name}: started ({_where(config, runtime)}, {now} running)")
         prompt = (
             "Rewrite this one resume bullet so it speaks to the job below, and rate how much "
             "it matters for the job. Use ONLY facts in the bullet. Never add a tool, number, "
-            "result or responsibility it doesn't state. Rewording and reordering is fine.\n\n"
+            "result or responsibility it doesn't state. Rewording and reordering is fine. "
+            f"{jp.KEEP_NUMBERS_RULE}\n\n"
             f"BULLET:\n{task['bullet']}\n\nJOB DESCRIPTION:\n{task['job_description']}"
         )
         try:
@@ -253,12 +256,12 @@ def tailor_one(task: BulletTask, config: RunnableConfig, runtime: Runtime):
             log(f"{name}: gave up ({_short(err)})")
             return {"tailored_bullets": [{"index": task["index"], "source": task["bullet"],
                                           "error": _short(err)}]}
-    kept = jp.is_faithful(task["bullet"], result.tailored, task["resume"])
+    problem = jp.check_bullet(task["bullet"], result.tailored, task["resume"])
     log(f"{name}: done, relevance {result.relevance}/10"
-        f"{'' if kept else ', dropped by the faithfulness check'}")
+        f"{f', dropped: {problem}' if problem else ''}")
     return {"tailored_bullets": [{"index": task["index"], "source": task["bullet"],
                                   "tailored": result.tailored, "relevance": result.relevance,
-                                  "kept": kept}]}
+                                  "kept": problem is None, "problem": problem}]}
 
 
 # ---------- 8. Fan in again: keep the best few ----------
@@ -332,7 +335,9 @@ def print_report(state: BatchState):
     tried = state.get("tailored_bullets") or []
     dropped = [b for b in tried if not b.get("kept")]
     if dropped:
-        print(f"({len(dropped)} of {len(tried)} bullets were dropped: not faithful or not tailored)")
+        print(f"{len(dropped)} of {len(tried)} bullets were dropped:")
+        for b in dropped:
+            print(f"  - bullet {b['index'] + 1}: {b.get('problem') or b.get('error')}")
 
 
 if __name__ == "__main__":

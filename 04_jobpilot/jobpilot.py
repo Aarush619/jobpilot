@@ -19,6 +19,8 @@ New ideas in this step:
 - The LLM scores, but plain code makes the go / no-go call, so the rule is always the same
 - A plain-code faithfulness check: a tailored bullet is kept only if it points to a real
   resume line and adds no number that line doesn't have
+- A plain-code numbers check: a tailored bullet must also KEEP every number its line has
+  (2,000 accounts, 6 hours to 30 minutes, 40 managers). Numbers are what make a bullet strong.
 
 Run:   python 04_jobpilot/jobpilot.py
 Yours: python 04_jobpilot/jobpilot.py --resume path/to/resume.txt --jd path/to/jd.txt
@@ -53,6 +55,7 @@ class JobState(TypedDict, total=False):
     fit_reason: str
     decision: Literal["go", "no-go"]
     tailored_bullets: list[dict]
+    dropped_bullets: list[dict]  # rewrites the code checks threw out, each with the reason
 
 
 # ---------- 2. The model, plus the "forms" it fills in ----------
@@ -91,7 +94,8 @@ class FitScore(BaseModel):
 
 class TailoredBullet(BaseModel):
     source: str = Field(description="The resume bullet this is based on, copied word for word.")
-    tailored: str = Field(description="The rewritten bullet, using only facts from the source.")
+    tailored: str = Field(description="The rewritten bullet, using only facts from the source "
+                          "and keeping every number in it.")
 
 
 class Tailored(BaseModel):
@@ -126,6 +130,15 @@ def score_fit(state: JobState):
     return {"fit_score": result.score, "fit_reason": result.reason, "decision": decision}
 
 
+# The same rule goes into step 05's one-bullet prompt, so both steps ask for the same thing.
+KEEP_NUMBERS_RULE = (
+    "Keep EVERY number and the scale it shows, written the same way: counts, amounts, "
+    "percentages, times, how many people or users, how often (\"a month\", \"every quarter\"). "
+    "These are what make a bullet strong. Don't drop, round or replace them with vague words. "
+    "Make the bullet speak to the job by choosing which words to lead with, not by cutting details."
+)
+
+
 def tailor_bullets(state: JobState):
     """Desk 3 (only on a go): rewrite real bullets to speak the job's language."""
     prompt = (
@@ -133,21 +146,36 @@ def tailor_bullets(state: JobState):
         "- Start from a real bullet and copy it word for word into `source`.\n"
         "- Use ONLY facts that are in that bullet. Never add a tool, number, result or "
         "responsibility it doesn't state. Rewording and reordering is fine.\n"
+        f"- {KEEP_NUMBERS_RULE}\n"
         "- Pick the bullets most relevant to the job.\n\n"
         f"RESUME:\n{state['resume']}\n\nJOB DESCRIPTION:\n{state['job_description']}"
     )
     result = model.with_structured_output(Tailored).invoke(prompt)
-    kept = [b.model_dump() for b in result.bullets if is_faithful(b.source, b.tailored, state["resume"])]
-    return {"tailored_bullets": kept}
+    kept, dropped = [], []
+    for b in result.bullets:
+        problem = check_bullet(b.source, b.tailored, state["resume"])
+        if problem:
+            dropped.append({**b.model_dump(), "problem": problem})
+        else:
+            kept.append(b.model_dump())
+    return {"tailored_bullets": kept, "dropped_bullets": dropped}
 
 
-# ---------- 4. The faithfulness check (plain code, no LLM) ----------
+# ---------- 4. The code checks: faithful, and keeps its numbers (plain code, no LLM) ----------
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower().strip(" -•*\t\n"))
 
 
+_NUMBER = r"\d+(?:[.,]\d+)*"
+
+
+def _same_number(n: str) -> str:
+    """Take out thousands commas, so "2,000" and "2000" count as the same number."""
+    return re.sub(r",(?=\d{3})", "", n)
+
+
 def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:[.,]\d+)*", text))
+    return {_same_number(n) for n in re.findall(_NUMBER, text)}
 
 
 def is_faithful(source: str, tailored: str, resume: str) -> bool:
@@ -159,6 +187,28 @@ def is_faithful(source: str, tailored: str, resume: str) -> bool:
     if not source.strip() or _norm(source) not in _norm(resume):
         return False
     return _numbers(tailored) <= _numbers(source)
+
+
+def dropped_numbers(source: str, tailored: str) -> list[str]:
+    """Numbers the source line has that the rewrite lost (e.g. "2,000" accounts gone),
+    written as the source writes them, in the order they appear."""
+    have = _numbers(tailored)
+    return list(dict.fromkeys(n for n in re.findall(_NUMBER, source) if _same_number(n) not in have))
+
+
+def check_bullet(source: str, tailored: str, resume: str) -> str | None:
+    """All the plain-code checks on one tailored bullet. None means keep it; otherwise the
+    reason it was thrown out. The faithfulness check runs first, since a made-up number
+    is worse than a lost one."""
+    if not source.strip() or _norm(source) not in _norm(resume):
+        return "its source is not a line in the resume"
+    added = sorted(_numbers(tailored) - _numbers(source))
+    if added:
+        return f"adds number(s) the source doesn't have: {', '.join(added)}"
+    lost = dropped_numbers(source, tailored)
+    if lost:
+        return f"drops number(s) from the source: {', '.join(lost)}"
+    return None
 
 
 # ---------- 5. The conditional edge: only a "go" gets tailored bullets ----------
@@ -232,7 +282,9 @@ def print_report(state: JobState):
         for b in state.get("tailored_bullets") or []:
             print(f"- {b['tailored']}\n    (from: {b['source']})")
         if not state.get("tailored_bullets"):
-            print("(none passed the faithfulness check)")
+            print("(none passed the code checks)")
+        for b in state.get("dropped_bullets") or []:
+            print(f"- DROPPED ({b['problem']}): {b['tailored']}")
 
 
 if __name__ == "__main__":

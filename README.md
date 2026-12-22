@@ -143,6 +143,7 @@ START → find_gaps → score_fit ──(go?)──► tailor_bullets → END
 python 04_jobpilot/jobpilot.py                                     # sample resume + sample job
 python 04_jobpilot/jobpilot.py --resume my_resume.txt --jd job.txt # your own
 FIT_THRESHOLD=60 python 04_jobpilot/jobpilot.py                    # change the go line (default 70)
+python 04_jobpilot/test_checks.py                                  # offline test of the code checks, no key
 ```
 
 - **State**: one folder passed from desk to desk. Instead of a list of messages, it has named fields: `resume`, `job_description`, `gaps`, `fit_score`, `fit_reason`, `decision` and `tailored_bullets`. Each node fills in its own fields.
@@ -151,6 +152,7 @@ FIT_THRESHOLD=60 python 04_jobpilot/jobpilot.py                    # change the 
 - **The LLM scores, code decides**: the go / no-go is plain Python (`score >= FIT_THRESHOLD`), so the rule never drifts between runs.
 - **Conditional edge**: after `score_fit`, a go goes to `tailor_bullets` and a no-go stops. No tailoring is wasted on a job you won't apply for.
 - **Faithfulness check**: the tailored bullets must stay true to real experience. Each one has to name the resume line it came from, and plain code drops it if that line isn't really in the resume or if it adds a number the line doesn't have. It can't catch every made-up claim, but it catches the two most common ones. A proper eval for this is a later step.
+- **Numbers check**: a true bullet can still be a weak one. The Dec 21 eval found the rewrites kept every fact but lost the numbers ("flagged 2,000 at-risk accounts a month" became "built a churn prediction model"), which is most of what makes a bullet strong. So the prompt now tells the model to keep every number and the scale it shows, and plain code drops a rewrite that loses a number its line has. `2,000` and `2000` count as the same; `6 hours` → `6h` is fine. Dropped bullets are kept in `dropped_bullets` with the reason, and printed.
 
 The sample resume and job are made up. Keep your real resume out of git: put it in `04_jobpilot/private/`, which `.gitignore` skips.
 
@@ -209,7 +211,7 @@ MAX_CONCURRENCY=1 python 05_parallel/parallel_jobpilot.py                     # 
 python 05_parallel/test_parallel.py                                           # offline test, fake model, no key
 ```
 
-Each `check_job` branch is step 04's `find_gaps` and `score_fit`, with the same prompts and the same go line. Each `tailor_one` branch rewrites **one** bullet, rates how much it matters for the job (0 to 10), and runs step 04's faithfulness check. Only the way the work is spread out is new.
+Each `check_job` branch is step 04's `find_gaps` and `score_fit`, with the same prompts and the same go line. Each `tailor_one` branch rewrites **one** bullet, rates how much it matters for the job (0 to 10), and runs step 04's code checks (faithful, and keeps every number). Only the way the work is spread out is new.
 
 - **Supersteps.** LangGraph runs a graph in rounds. Every node that is ready in a round runs at the same time, and the next round starts only when all of them have finished. So `rank` waits for every `check_job` without any waiting code: it simply belongs to the next round. The log prints each branch's superstep, so you can see all the jobs share one.
 - **`Send` (fan-out).** A conditional edge can return a *list* of `Send("node", input)`. Each one starts its own copy of the node with its own small input (one job, or one bullet). That's how the graph fans out to N branches when N is only known at run time.

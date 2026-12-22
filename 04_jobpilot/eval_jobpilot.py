@@ -22,11 +22,13 @@ clear no-gos and one borderline. Each run is checked two ways:
                           made-up bullet is enough to make a resume unsafe to send) and
                           bullets_quality_judge = the MEAN quality score.
 
-The plain-code faithfulness check in jobpilot.py already drops a bullet whose source
-isn't a real resume line, or that adds a number. The bullets judge grades only the
-bullets that got past it, so it's there for what code can't see: a new tool or
-responsibility with no number in it, a bullet that's true but beside the point, or a
-rewrite that lost the details that made it strong.
+The plain-code checks in jobpilot.py already drop a bullet whose source isn't a real
+resume line, that adds a number, or that loses one of its line's numbers. The bullets
+judge grades only the bullets that got past them, so it's there for what code can't see:
+a new tool or responsibility with no number in it, a bullet that's true but beside the
+point, or a rewrite that lost other details that made it strong. The run also records how
+many bullets the code checks dropped and why (bullets_dropped), so a run can't look better
+just because its weak bullets were thrown out before grading.
 
 Only a "go" gets bullets, and only one or two jobs here are a go. So that every run
 has bullets to grade, the jobs with a bullets reference (the churn role and the
@@ -178,6 +180,7 @@ def run_case(case):
         "fit_reason": state.get("fit_reason", ""),
         "decision": state.get("decision"),
         "tailored_bullets": state.get("tailored_bullets", []),
+        "dropped_bullets": state.get("dropped_bullets", []),
         "trace_id": handler.last_trace_id if handler else None,
     }
 
@@ -185,13 +188,13 @@ def run_case(case):
 def tailor_anyway(case, run):
     """The run said no-go, so the graph never wrote bullets. Run the tailor_bullets step
     on its own (one agent call, traced as its own Langfuse trace) so there's something
-    to grade. Returns (bullets, trace_id) or raises."""
+    to grade. Returns (bullets, dropped bullets, trace_id) or raises."""
     from langchain_core.runnables import RunnableLambda
 
     config, handler = jp.run_config(f"eval-jobpilot-{case['id']}-bullets", tags=["eval", "step-04", "bullets-only"])
     out = RunnableLambda(jp.tailor_bullets, name="tailor_bullets").invoke(
         {"resume": RESUME, "job_description": case["jd"], "gaps": run["gaps"]}, config)
-    return out["tailored_bullets"], (handler.last_trace_id if handler else None)
+    return out["tailored_bullets"], out.get("dropped_bullets", []), (handler.last_trace_id if handler else None)
 
 
 def code_checks(case, run):
@@ -406,18 +409,18 @@ def grade_bullets(case, run):
     """Fill in the bullets fields of a row (only for cases with a bullets reference)."""
     out = {"bullets_forced": False, "bullet_grades": None, "bullets_truth_judge": None,
            "bullets_quality_judge": None, "bullets_judge_model": None, "bullets_note": "",
-           "bullets_trace_id": run.get("trace_id")}
+           "bullets_trace_id": run.get("trace_id"), "bullets_dropped": run.get("dropped_bullets") or []}
     bullets = run.get("tailored_bullets") or []
     if run["decision"] != "go":
         out["bullets_forced"] = True
         try:
-            bullets, out["bullets_trace_id"] = tailor_anyway(case, run)
+            bullets, out["bullets_dropped"], out["bullets_trace_id"] = tailor_anyway(case, run)
         except Exception as err:  # noqa: BLE001 - e.g. agent out of quota; grade the rest
             out["bullets_note"] = f"could not write bullets: {type(err).__name__}: {str(err).splitlines()[0][:200]}"
             return out
         out["tailored_bullets"] = bullets
     if not bullets:
-        out["bullets_note"] = "no bullets got past the code check, nothing to grade"
+        out["bullets_note"] = "no bullets got past the code checks, nothing to grade"
         return out
     grades, note, out["bullets_judge_model"] = judge_bullets(case, bullets)
     out["bullets_note"] = note
@@ -526,6 +529,11 @@ if __name__ == "__main__":
             if s:
                 print(f"{label:<20}: {sum(s) / len(s):.2f} / 5  ({len(s)}/{n} parsed)")
         all_bullets = [g for r in graded for g in (r.get("bullet_grades") or [])]
+        dropped = [b for r in graded for b in (r.get("bullets_dropped") or [])]
+        if dropped or all_bullets:
+            lost = sum(b["problem"].startswith("drops") for b in dropped)
+            print(f"Bullets dropped     : {len(dropped)} by the code checks before grading "
+                  f"({lost} lost a number, {len(dropped) - lost} not faithful)")
         if all_bullets:
             nb = len(all_bullets)
             print(f"Bullets graded      : {nb} (T/Q column = lowest truth / mean quality; "
@@ -563,6 +571,8 @@ if __name__ == "__main__":
             for i, g in enumerate(r.get("bullet_grades") or []):
                 print(f"[{r['id']}] bullet {i + 1} (truth {g['truth']}, quality {g['quality']}): "
                       f"{g['tailored']}\n      judge: {g['reasoning']}")
+            for b in r.get("bullets_dropped") or []:
+                print(f"[{r['id']}] dropped by code ({b['problem']}): {b['tailored']}")
 
     jp.flush_traces()
     (HERE / "eval_results.json").write_text(json.dumps(rows, indent=2))

@@ -37,6 +37,12 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Free and offline (fake model): if these fail, the eval doesn't spend any quota.
+      - name: Offline tests
+        run: |
+          python 04_jobpilot/test_checks.py
+          python 05_parallel/test_parallel.py
+
       - name: Run JobPilot eval
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
