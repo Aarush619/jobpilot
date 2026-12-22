@@ -1,0 +1,17 @@
+Founding AI Engineer, Quillstack (Bangalore, remote-friendly)
+
+We are a small, early-stage team building an AI assistant for accounts teams.
+You would be one of the first engineers and would own our agent stack end to end.
+
+What you will do
+- Design and ship LLM agents that read invoices and contracts
+- Build retrieval (RAG) over customer documents and measure answer quality
+- Set up evals, including LLM-as-a-judge, and run them on every change
+- Lead technical decisions and mentor the engineers who join after you
+
+What we are looking for
+- 6+ years building software or ML systems, 2+ in a lead role
+- Strong Python
+- Shipped LLM, RAG or agent features to real users
+- Comfortable with ambiguity and owning outcomes
+- Nice to have: finance or accounting data

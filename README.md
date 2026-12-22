@@ -11,9 +11,10 @@ A multi-agent job-application copilot, built step by step to learn **LangGraph**
 | 03 | Evals for the agent | Path checks, pointwise LLM judge, position and verbosity bias checks | ✅ |
 | 04 | JobPilot fit check | Custom state, structured output, conditional edge, faithfulness check | ✅ |
 | 05 | Parallel tools | Supersteps, reducers, `Send`, max concurrency, retries | ✅ |
-| 06 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
-| 07 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
-| 08 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
+| 06 | Planner + research workers | Orchestrator-workers, worker briefs, fixed output forms, one writer | 🧪 offline test passes, not yet run on Groq |
+| 07 | Resume + JD retrieval | LlamaIndex ingestion, hybrid retrieval | ⏳ |
+| 08 | JobPilot supervisor | Multi-agent supervisor, MCP tools | ⏳ |
+| 09 | Full evals | DeepEval / RAGAS, judge calibrated against human labels | ⏳ |
 
 ## Run it (GitHub Codespaces)
 
@@ -226,6 +227,39 @@ Each `check_job` branch is step 04's `find_gaps` and `score_fit`, with the same 
 A run with the 4 sample jobs costs about 14 agent calls: 2 per job, plus 1 per resume bullet (6 in the sample) for the best go. `BULLETS_TRIED` (default 8) caps the bullet branches for a longer resume. To run it on GitHub, use **Actions → Run JobPilot parallel (step 05) → Run workflow**. It runs by hand only, so pushing changes here never uses Groq quota. It runs the offline test first, then one real run, and commits the output to `05_parallel/last_run.txt`.
 
 **First run (21 Dec 2026):** the 4 jobs and 6 bullets took 48 seconds with at most 3 branches at once. Two bullet branches hit Groq's per-minute limit with 3 running, and the model failover handled it inside the call, so no branch needed a LangGraph retry. If that happens often, lower `MAX_CONCURRENCY`.
+
+## 06 · Planner and research workers
+
+Step 05 split the work the same way for every job. Step 06 adds a small **planner** up front that reads the job post and decides what research *that* job needs, then starts only those workers. Gap finding reads what they found, and the rest is step 04.
+
+```
+START → plan ──Send x k──► research (company)    ─┐   (company always, the rest as planned)
+                           research (must_haves) ─┼──► find_gaps → score_fit ──(go?)──► tailor_bullets → END
+                           research (seniority)  ─┘                              └──(no-go)──► END
+```
+
+```bash
+python 06_planner/planner_jobpilot.py                           # 2 sample jobs: a familiar role and a startup
+python 06_planner/planner_jobpilot.py --jobs job.txt my_jobs/   # your own files or folders
+MAX_WORKERS=1 python 06_planner/planner_jobpilot.py             # the planner may add only 1 worker
+python 06_planner/test_planner.py                               # offline test, fake model, no key
+```
+
+| Worker | Runs when | Its form |
+|---|---|---|
+| `company` | Every job (it's cheap, so no list of known companies) | What the post says about the company, its stage, and what to look up before applying |
+| `must_haves` | The planner picks it (almost always) | Each requirement, must-have or nice-to-have, with the resume line behind it |
+| `seniority` | The planner picks it when the post signals a level that may not match | Level and years asked, the phrases that show it, and below / at / above |
+| `domain` | The planner picks it for a business domain the resume may not show | The domain knowledge asked, and the resume lines that show it |
+
+- **Orchestrator-workers.** The planner decides the work at run time, instead of a fixed split. A lead role at a startup gets seniority research; a role much like your current one skips it. The planner may add at most `MAX_WORKERS` (default 2) on top of `company`.
+- **The LLM proposes, code decides.** Plain code drops a worker that isn't on the menu or is picked twice, caps the plan, and falls back to `must_haves` if nothing valid was picked. The report prints anything it changed.
+- **The brief.** Each worker gets a five-part brief, written by code from the menu plus the planner's one-line focus: **objective**, **output format**, **tools and sources**, **boundaries** (don't score, don't rewrite bullets, never invent) and **shared decisions** (the go line, must-haves weigh most, the resume as written). A vague brief is the most common reason multi-agent systems go wrong.
+- **A fixed form per worker.** Each worker fills in its own Pydantic form, so gap finding reads fields, not prose. Code checks what it can: a resume line a worker quotes must really be in the resume, and a seniority phrase must really be in the post. Anything that isn't is cleared and noted.
+- **Many readers, one writer.** Workers only read and take notes, side by side in one superstep (a reducer joins their notes). The gaps, the score and the bullets are written by one step at a time, so nothing in the result is written by two workers that can't see each other.
+- **No web yet.** The workers read only the job post and the resume. The company worker reports what the post says and lists open questions; it is told never to add facts about the company from memory. A search tool for it is a later step.
+
+A run on the 2 sample jobs costs about 13 agent calls: per job, 1 plan, 2 or 3 workers, gap finding and scoring, plus tailoring on a go. On GitHub, a push that changes `06_planner/` runs only the offline test. **Actions → Run JobPilot planner (step 06) → Run workflow** also does one real run and commits `06_planner/last_run.txt`.
 
 ## Tracing with Langfuse (optional)
 

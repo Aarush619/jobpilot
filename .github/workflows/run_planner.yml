@@ -1,0 +1,68 @@
+name: Run JobPilot planner (step 06)
+
+# Step 06: a planner picks the research workers each job needs.
+# - On a push that changes 06_planner/: the free offline test only (fake model, no Groq).
+# - By hand (Actions tab -> "Run JobPilot planner (step 06)" -> "Run workflow"):
+#   the offline test, then one real run on the 2 sample jobs (about 13 agent calls).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "06_planner/**"
+      - ".github/workflows/run_planner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets a manual run commit its output back to the repo
+
+concurrency:
+  group: planner-jobpilot
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Offline test (fake model, no API calls)
+        run: python 06_planner/test_planner.py
+
+      - name: Run step 06 on Groq
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: |
+          python 06_planner/planner_jobpilot.py 2>&1 | tee 06_planner/last_run.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Show the report on the run page
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -v '^\[' 06_planner/last_run.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the output to the repo
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          [ -f 06_planner/last_run.txt ] && git add 06_planner/last_run.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "JobPilot step 06 run output [skip ci]"
+          git pull --rebase || true
+          git push || true
