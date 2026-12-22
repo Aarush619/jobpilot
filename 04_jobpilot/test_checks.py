@@ -7,8 +7,8 @@ It checks that:
   - rewrites that keep every number pass, even when the wording changes ("6h" for "6 hours")
   - "2,000" and "2000" count as the same number
   - the faithfulness check still comes first (made-up source, added number)
-  - tailor_bullets puts the keep-the-numbers rule in its prompt, keeps the good bullets and
-    records each dropped one with its reason (the model is faked)
+  - tailor_bullets puts the keep-the-numbers and no-new-claims rules in its prompt, keeps
+    the good bullets and records each dropped one with its reason (the model is faked)
 
 Run:   python 04_jobpilot/test_checks.py
 """
@@ -102,6 +102,9 @@ jp.model = FakeModel([
 ])
 out = jp.tailor_bullets({"resume": RESUME, "job_description": "Data scientist, churn models, SQL"})
 check(jp.KEEP_NUMBERS_RULE in jp.model.prompts[0], "the prompt carries the keep-the-numbers rule")
+check(jp.NO_NEW_CLAIMS_RULE in jp.model.prompts[0], "the prompt carries the no-new-claims rule")
+check(all(w in jp.NO_NEW_CLAIMS_RULE for w in ("showcasing", "production-grade", "cloud-ready")),
+      "the no-new-claims rule names the padding the Dec 22 eval caught")
 check([b["source"] for b in out["tailored_bullets"]] == [CHURN, TABLEAU], "the two bullets with their numbers are kept")
 check(len(out["dropped_bullets"]) == 1 and out["dropped_bullets"][0]["source"] == PIPELINE
       and out["dropped_bullets"][0]["problem"] == "drops number(s) from the source: 6, 30",

@@ -130,12 +130,22 @@ def score_fit(state: JobState):
     return {"fit_score": result.score, "fit_reason": result.reason, "decision": decision}
 
 
-# The same rule goes into step 05's one-bullet prompt, so both steps ask for the same thing.
+# These two rules also go into step 05's one-bullet prompt, so both steps ask for the same thing.
 KEEP_NUMBERS_RULE = (
     "Keep EVERY number and the scale it shows, written the same way: counts, amounts, "
     "percentages, times, how many people or users, how often (\"a month\", \"every quarter\"). "
-    "These are what make a bullet strong. Don't drop, round or replace them with vague words. "
-    "Make the bullet speak to the job by choosing which words to lead with, not by cutting details."
+    "These are what make a bullet strong. Don't drop, round or replace them with vague words."
+)
+# Added after the Dec 22 eval (results 3c6a2a6): with only the numbers rule, rewrites kept their
+# numbers but tacked on endings that claimed more ("showcasing ... a cloud-ready stack",
+# "production-grade", "feature translation"), and truth fell from 5.0 to 4.1.
+NO_NEW_CLAIMS_RULE = (
+    "Fit the bullet to the job ONLY by choosing which of its own facts to lead with, and by "
+    "using the job's words for things the bullet already says. Don't add an ending that says "
+    "what the bullet shows or proves (\"demonstrating ...\", \"showcasing ...\", "
+    "\"illustrating ...\", \"highlighting ...\"). Don't add words that raise its level, scope "
+    "or setting (\"production-grade\", \"cloud-ready\", \"end-to-end\", \"designed\" for "
+    "\"ran\", \"led\" for \"worked on\"). If the bullet doesn't say it, leave it out."
 )
 
 
@@ -147,6 +157,7 @@ def tailor_bullets(state: JobState):
         "- Use ONLY facts that are in that bullet. Never add a tool, number, result or "
         "responsibility it doesn't state. Rewording and reordering is fine.\n"
         f"- {KEEP_NUMBERS_RULE}\n"
+        f"- {NO_NEW_CLAIMS_RULE}\n"
         "- Pick the bullets most relevant to the job.\n\n"
         f"RESUME:\n{state['resume']}\n\nJOB DESCRIPTION:\n{state['job_description']}"
     )

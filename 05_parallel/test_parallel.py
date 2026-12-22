@@ -11,7 +11,7 @@ It checks that:
   - the bullet fan-out runs one branch per bullet for the best go, the code checks drop a
     bullet that adds a number and a bullet that loses one, and pick_best keeps the most
     relevant few
-  - the keep-the-numbers rule is in the prompt each bullet branch sends
+  - the keep-the-numbers and no-new-claims rules are in the prompt each bullet branch sends
 
 Run:   python 05_parallel/test_parallel.py
 """
@@ -117,8 +117,9 @@ check(any(not b["kept"] and "churn" in b["source"].lower() and "adds" in b["prob
       "the bullet that added a number was dropped by the faithfulness check")
 check(any(not b["kept"] and "Tableau" in b["source"] and b["problem"].endswith(": 40") for b in bullets),
       "the bullet that lost a number (40 managers) was dropped by the numbers check")
-check(jp.model.bullet_prompts and all(jp.KEEP_NUMBERS_RULE in p for p in jp.model.bullet_prompts),
-      "every bullet prompt carries the keep-the-numbers rule")
+check(jp.model.bullet_prompts and all(jp.KEEP_NUMBERS_RULE in p and jp.NO_NEW_CLAIMS_RULE in p
+                                      for p in jp.model.bullet_prompts),
+      "every bullet prompt carries the keep-the-numbers and no-new-claims rules")
 check(0 < len(best) <= pj.MAX_BULLETS, f"pick_best kept at most {pj.MAX_BULLETS} ({len(best)})")
 check(all(b["kept"] and b["relevance"] >= pj.MIN_RELEVANCE for b in best),
       "only faithful, relevant bullets were kept")

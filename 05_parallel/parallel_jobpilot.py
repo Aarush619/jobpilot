@@ -30,7 +30,7 @@ New ideas in this step:
   whole batch.
 
 The nodes reuse step 04's find_gaps and score_fit (same prompts, same go line), its
-keep-the-numbers rule and its code checks (faithful, and keeps every number), so the only
+keep-the-numbers and no-new-claims rules and its code checks (faithful, and keeps every number), so the only
 new thing here is how the work is spread out.
 
 Run:   python 05_parallel/parallel_jobpilot.py                       # sample resume + 4 sample jobs
@@ -244,7 +244,7 @@ def tailor_one(task: BulletTask, config: RunnableConfig, runtime: Runtime):
             "Rewrite this one resume bullet so it speaks to the job below, and rate how much "
             "it matters for the job. Use ONLY facts in the bullet. Never add a tool, number, "
             "result or responsibility it doesn't state. Rewording and reordering is fine. "
-            f"{jp.KEEP_NUMBERS_RULE}\n\n"
+            f"{jp.KEEP_NUMBERS_RULE} {jp.NO_NEW_CLAIMS_RULE}\n\n"
             f"BULLET:\n{task['bullet']}\n\nJOB DESCRIPTION:\n{task['job_description']}"
         )
         try:
