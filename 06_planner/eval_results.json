@@ -1,0 +1,185 @@
+{
+  "summary": {
+    "jobs": 5,
+    "passed": 3,
+    "errors": 0,
+    "mean_coverage": 0.7,
+    "wasted_picks": 1,
+    "code_fixed_plans": 0,
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  },
+  "rows": [
+    {
+      "id": "churn-ds",
+      "must": [
+        "must_haves"
+      ],
+      "never": [
+        "seniority",
+        "domain"
+      ],
+      "why": "Same kind of role and level as the resume, and no domain knowledge asked.",
+      "picked": [
+        "domain"
+      ],
+      "reasoning": "The role is in the telecom sector, which is not explicitly reflected in the candidate's resume. A domain analysis is needed to determine whether the candidate's experience at Acme Networks provides relevant telecom knowledge for Lumen Telecom.",
+      "picks": [
+        {
+          "worker": "company",
+          "why": "runs for every job"
+        },
+        {
+          "worker": "domain",
+          "why": "to verify relevant telecom domain knowledge not explicit in the resume"
+        }
+      ],
+      "plan_notes": [],
+      "coverage": 0.0,
+      "missed": [
+        "must_haves"
+      ],
+      "wasted": [
+        "domain"
+      ],
+      "pass": false
+    },
+    {
+      "id": "quillstack",
+      "must": [
+        "seniority",
+        "must_haves"
+      ],
+      "never": [],
+      "why": "Founding role asking 6+ years and 2+ as a lead; the resume shows 5 and no lead role.",
+      "picked": [
+        "seniority",
+        "domain"
+      ],
+      "reasoning": "The posting specifies seniority expectations (6+ years, 2+ years lead) that the candidate's resume does not meet, requiring a seniority analysis. Additionally, the role is in the finance/accounting domain, while the candidate's experience is in churn prediction and retail, so a domain analysis is needed to highlight the gap. These two workers provide the most insight beyond the obvious requirement list.",
+      "picks": [
+        {
+          "worker": "company",
+          "why": "runs for every job"
+        },
+        {
+          "worker": "seniority",
+          "why": "The job demands 6+ years and lead experience, but the resume shows 5 years and no lead role."
+        },
+        {
+          "worker": "domain",
+          "why": "The role prefers finance/accounting data knowledge, which is not evident in the resume."
+        }
+      ],
+      "plan_notes": [],
+      "coverage": 0.5,
+      "missed": [
+        "must_haves"
+      ],
+      "wasted": [],
+      "pass": false
+    },
+    {
+      "id": "ai-engineer",
+      "must": [
+        "must_haves"
+      ],
+      "never": [],
+      "why": "New skills to check (agents, AWS); healthcare is only nice to have, level is close.",
+      "picked": [
+        "must_haves",
+        "domain"
+      ],
+      "reasoning": "The job post lists clear technical must‑haves (experience years, Python/SQL, LLM/RAG/agents, AWS) that need to be matched against specific resume bullet points, which is not directly visible in the raw texts. A must_haves worker will sort these requirements into must‑haves vs nice‑to‑haves and locate the supporting resume lines. Additionally, the role is in the healthcare domain and the resume does not mention any healthcare data experience, so a domain worker is needed to highlight this gap. Seniority is already aligned (5 years vs 4+ years senior role), so a seniority worker would be redundant.",
+      "picks": [
+        {
+          "worker": "company",
+          "why": "runs for every job"
+        },
+        {
+          "worker": "must_haves",
+          "why": "Must‑haves need explicit matching to show fit and identify missing items."
+        },
+        {
+          "worker": "domain",
+          "why": "The resume lacks any mention of healthcare data, so domain relevance must be assessed."
+        }
+      ],
+      "plan_notes": [],
+      "coverage": 1.0,
+      "missed": [],
+      "wasted": [],
+      "pass": true
+    },
+    {
+      "id": "carewell",
+      "must": [
+        "domain",
+        "must_haves"
+      ],
+      "never": [
+        "seniority"
+      ],
+      "why": "Healthcare data is a must-have the resume doesn't show; 3+ years is below the resume's 5.",
+      "picked": [
+        "must_haves",
+        "domain"
+      ],
+      "reasoning": "The job lists several concrete must‑have requirements (3+ years, Python, SQL, healthcare data experience, patient privacy knowledge) that need to be matched against the resume. The resume covers Python, SQL, and years of experience, but lacks any healthcare or privacy experience, so a must‑haves worker is needed to map each requirement to the appropriate resume line and flag gaps. Additionally, the role is in the clinical analytics domain, and the candidate’s background is in telecom/network churn and retail, so a domain worker should assess the mismatch in industry knowledge and suggest how to address it.",
+      "picks": [
+        {
+          "worker": "company",
+          "why": "runs for every job"
+        },
+        {
+          "worker": "must_haves",
+          "why": "To clearly show which requirements are met and which are gaps (e.g., healthcare data experience, privacy rules)."
+        },
+        {
+          "worker": "domain",
+          "why": "The resume shows no healthcare background, so we need to highlight this domain gap and possible ways to bridge it."
+        }
+      ],
+      "plan_notes": [],
+      "coverage": 1.0,
+      "missed": [],
+      "wasted": [],
+      "pass": true
+    },
+    {
+      "id": "tallyhand",
+      "must": [
+        "seniority"
+      ],
+      "never": [
+        "domain"
+      ],
+      "why": "A director role, 12+ years and managing managers: the level is the main question.",
+      "picked": [
+        "seniority",
+        "must_haves"
+      ],
+      "reasoning": "The role demands senior leadership experience (12+ years, managing managers) that the candidate's resume does not demonstrate, so we need a seniority analysis to highlight the mismatch. Additionally, the post lists several concrete must‑have requirements (years, team size, budgeting, ML expertise) that should be mapped to specific resume bullet points, which is not directly evident, so a must‑haves worker is needed.",
+      "picks": [
+        {
+          "worker": "company",
+          "why": "runs for every job"
+        },
+        {
+          "worker": "seniority",
+          "why": "To surface the gap between the director‑level expectations and the candidate's 5‑year individual contributor background."
+        },
+        {
+          "worker": "must_haves",
+          "why": "To clearly show which must‑haves are met and which are missing, aiding the hiring decision."
+        }
+      ],
+      "plan_notes": [],
+      "coverage": 1.0,
+      "missed": [],
+      "wasted": [],
+      "pass": true
+    }
+  ]
+}

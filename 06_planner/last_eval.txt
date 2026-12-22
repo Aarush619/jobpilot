@@ -1,0 +1,15 @@
+| Job | Picked | Expected | Coverage | Wasted | Pass |
+|---|---|---|---|---|---|
+| churn-ds | domain | must: must_haves; never: seniority, domain | 0.0 | domain | ❌ |
+| quillstack | seniority, domain | must: seniority, must_haves | 0.5 | - | ❌ |
+| ai-engineer | must_haves, domain | must: must_haves | 1.0 | - | ✅ |
+| carewell | must_haves, domain | must: domain, must_haves; never: seniority | 1.0 | - | ✅ |
+| tallyhand | seniority, must_haves | must: seniority; never: domain | 1.0 | - | ✅ |
+
+Passed 3/5 · mean coverage 0.7 · wasted picks 1 · plans code had to fix 0 · errors 0
+
+churn-ds: missed ['must_haves'], wasted ['domain']. Expected because: Same kind of role and level as the resume, and no domain knowledge asked.
+  Planner said: The role is in the telecom sector, which is not explicitly reflected in the candidate's resume. A domain analysis is needed to determine whether the candidate's experience at Acme Networks provides relevant telecom knowledge for Lumen Telecom.
+
+quillstack: missed ['must_haves'], wasted -. Expected because: Founding role asking 6+ years and 2+ as a lead; the resume shows 5 and no lead role.
+  Planner said: The posting specifies seniority expectations (6+ years, 2+ years lead) that the candidate's resume does not meet, requiring a seniority analysis. Additionally, the role is in the finance/accounting domain, while the candidate's experience is in churn prediction and retail, so a domain analysis is needed to highlight the gap. These two workers provide the most insight beyond the obvious requirement list.

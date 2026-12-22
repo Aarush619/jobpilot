@@ -1,0 +1,41 @@
+[   0.0s] churn-ds: planning
+[   3.4s] plan: company, must_haves, domain
+[   3.4s] company: started (superstep 2)
+[   3.4s] must_haves: started (superstep 2)
+[   3.4s] domain: started (superstep 2)
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
+[   8.7s] must_haves: done
+[  13.7s] company: done
+[  23.0s] domain: done
+[  33.7s] find_gaps: 0 gaps
+[  39.2s] score_fit: 98 -> go
+
+=== churn-ds (43.4s)
+Plan: company, must_haves, domain (skipped: seniority)
+   The job post lists clear must‑have requirements (experience years, Python/SQL, A/B testing) that need to be mapped to specific resume bullet points, which is not directly visible in the post. Additionally, the role is in the telecom sector, and the resume does not explicitly state telecom experience, so a domain check is needed to verify relevance.
+   - company: runs for every job
+   - must_haves: Ensures the candidate’s resume directly addresses every required skill and experience.
+   - domain: The job is in telecom; the resume does not explicitly mention telecom, so domain relevance must be verified.
+Research:
+   - company: {"post_says": ["Company: Lumen Telecom, Pune location.", "Role: Data Scientist, Customer Retention.", "Responsibilities: Build and improve churn prediction models in Python; Write SQL to pull and shape customer data; Design and analyse A/B tests for retention offers; Present results to product and sales leaders.", "Requirements: 3+ years in data science; Strong Python (pandas, scikit-learn) and SQ
+   - must_haves: {"requirements": [{"text": "3+ years in data science", "kind": "must-have", "evidence": "Data Scientist, 5 years of experience"}, {"text": "Python (pandas, scikit-learn)", "kind": "must-have", "evidence": "Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month"}, {"text": "SQL", "kind": "must-have", "evidence": "Moved weekly sales reporting from Excel
+   - domain: {"domain": "telecom", "domain_asks": ["telecom domain knowledge"], "resume_evidence": ["Data Scientist, Acme Networks (2022 to now)", "- Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month", "- Presented model results to product and sales leaders every quarter"], "covered": "yes"}
+Gaps:
+   - (none)
+Fit: 98/100 -> GO. The candidate meets all must‑have requirements: >5 years of data science experience (exceeds 3‑year minimum), strong Python with pandas and scikit‑learn, solid SQL experience, and direct A/B testing work. They also have the exact responsibilities listed (churn model, SQL pipelines, A/B test design, presenting to product/sales). The only missing items are the nice‑to‑have skills: Airflow and Tableau. The candidate does have Airflow experience and Tableau dashboards, covering both nice‑to‑haves as well. Therefore the fit is essentially perfect, with only a negligible gap (none).
+Tailored bullets:
+   - Built a churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month
+   - Wrote SQL pipeline with Airflow that moved weekly sales reporting, cutting prep time from 6 hours to 30 minutes
+   - Ran A/B tests for an online store with 1 million monthly visitors
+   - Presented model results to product and sales leaders every quarter
+   - Wrote SQL dashboards in Tableau used by 40 store managers
+[   0.0s] quillstack: planning
+[  15.1s] plan: company, seniority, domain
+[  15.1s] company: started (superstep 2)
+[  15.1s] seniority: started (superstep 2)
+[  15.1s] domain: started (superstep 2)
+[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01ma7b0fsqe9svgfsjf3cm1eg2` service tier `on_de). Trying the next model.
+[  25.3s] seniority: done
+[agent] groq:openai/gpt-oss-20b busy for this call (Error code: 400 - {'error': {'message': "Tool call validation failed: tool call validation failed: parameters for tool CompanySignals did not match schema: erro). Trying the next model.
+[agent] mistralai:mistral-small-latest is out for this run (Error response 402 while fetching https://api.mistral.ai/v1/chat/completions: {"object":"error","message":"You need a subscription to access this API.","type":"). Trying the next model.
+[  34.9s] domain: done
