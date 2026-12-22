@@ -93,6 +93,8 @@ class FitScore(BaseModel):
 
 
 class TailoredBullet(BaseModel):
+    requirement: str = Field(default="", description="The requirement from the job description "
+                             "that this bullet shows, copied from the job description.")
     source: str = Field(description="The resume bullet this is based on, copied word for word.")
     tailored: str = Field(description="The rewritten bullet, using only facts from the source "
                           "and keeping every number in it.")
@@ -149,16 +151,26 @@ NO_NEW_CLAIMS_RULE = (
 )
 
 
+# Added after the Dec 22 combined eval (results a4c623a): with padding gone, the AI engineer
+# job's list still had A/B-testing and presenting bullets that don't fit that role (quality
+# 1 and 2). "Up to 5" read as "fill 5", so now a bullet has to name the requirement it shows.
+ONLY_RELEVANT_RULE = (
+    "Only pick a bullet that shows a requirement named in the job description, and copy that "
+    "requirement into `requirement`. Leave out every bullet that shows none of them, even if "
+    "that leaves fewer than 5, or none. Fewer strong bullets beat a full list."
+)
+
+
 def tailor_bullets(state: JobState):
-    """Desk 3 (only on a go): rewrite real bullets to speak the job's language."""
+    """Desk 3 (only on a go): rewrite the real bullets that fit the job, in the job's language."""
     prompt = (
-        "Rewrite up to 5 bullets from this resume so they speak to this job. Rules:\n"
+        "Rewrite the bullets from this resume that speak to this job, at most 5. Rules:\n"
+        f"- {ONLY_RELEVANT_RULE}\n"
         "- Start from a real bullet and copy it word for word into `source`.\n"
         "- Use ONLY facts that are in that bullet. Never add a tool, number, result or "
         "responsibility it doesn't state. Rewording and reordering is fine.\n"
         f"- {KEEP_NUMBERS_RULE}\n"
-        f"- {NO_NEW_CLAIMS_RULE}\n"
-        "- Pick the bullets most relevant to the job.\n\n"
+        f"- {NO_NEW_CLAIMS_RULE}\n\n"
         f"RESUME:\n{state['resume']}\n\nJOB DESCRIPTION:\n{state['job_description']}"
     )
     result = model.with_structured_output(Tailored).invoke(prompt)
@@ -291,7 +303,8 @@ def print_report(state: JobState):
     if state["decision"] == "go":
         print("\n=== TAILORED BULLETS")
         for b in state.get("tailored_bullets") or []:
-            print(f"- {b['tailored']}\n    (from: {b['source']})")
+            shows = f"\n    (shows: {b['requirement']})" if b.get("requirement") else ""
+            print(f"- {b['tailored']}\n    (from: {b['source']}){shows}")
         if not state.get("tailored_bullets"):
             print("(none passed the code checks)")
         for b in state.get("dropped_bullets") or []:
