@@ -1,0 +1,12 @@
+Data Scientist, Clinical Analytics, Carewell Clinics (Hyderabad)
+
+What you will do
+- Build models that predict hospital readmissions from patient records
+- Work with doctors to define outcomes and check results
+- Write SQL over electronic health records (EHR) and claims data
+
+What we are looking for
+- 3+ years in data science
+- Strong Python and SQL
+- Must have: experience with healthcare or clinical data (EHR, ICD codes, claims)
+- Must have: understanding of patient privacy rules for health data

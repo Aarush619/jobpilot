@@ -260,7 +260,23 @@ python 06_planner/test_planner.py                               # offline test, 
 - **Fail soft.** A worker that hits a short-lived error (a busy server, a per-minute limit) is retried, waiting 2s then 4s, up to `MAX_ATTEMPTS` (default 3) tries. If it still fails, or fails with a bug, the job isn't stopped: gap finding works from the other workers' notes, is told which research is missing, and the report says "scored WITHOUT company research", so you know that score rests on less.
 - **No web yet.** The workers read only the job post and the resume. The company worker reports what the post says and lists open questions; it is told never to add facts about the company from memory. A search tool for it is a later step.
 
-A run on the 2 sample jobs costs about 13 agent calls: per job, 1 plan, 2 or 3 workers, gap finding and scoring, plus tailoring on a go. On GitHub, a push that changes `06_planner/` runs only the offline test. **Actions → Run JobPilot planner (step 06) → Run workflow** also does one real run and commits `06_planner/last_run.txt`.
+### Grading the planner (`06_planner/eval_planner.py`)
+
+Nothing else checks whether the planner picked the right workers. A planner that picks everything wastes calls; one that skips seniority on a director role misses the biggest gap. The eval runs **only the planner** on 5 made-up jobs, each with the workers a person would expect, and scores the picks in plain code (no judge needed, since the answer is a set of names):
+
+| Job | Should pick | Shouldn't pick | Why |
+|---|---|---|---|
+| `churn-ds` | must_haves | seniority, domain | Same kind of role and level as the resume |
+| `quillstack` | seniority, must_haves | | Founding lead role, 6+ years asked |
+| `ai-engineer` | must_haves | | New skills to check; healthcare only nice to have |
+| `carewell` | domain, must_haves | seniority | Healthcare data is a must-have; 3+ years is below the resume |
+| `tallyhand` | seniority | domain | A director role managing managers |
+
+Each job gets a **coverage** (how many of the expected workers it picked), a list of **wasted** picks, and a pass when coverage is full and nothing is wasted. `company` runs for every job, so it isn't graded. The report also counts plans that code had to fix (an unknown worker, a repeat, over the cap). It costs 5 agent calls, and results go to `06_planner/last_eval.txt` and `eval_results.json`. `python 06_planner/test_eval_planner.py` tests the scoring offline.
+
+### Running it on GitHub
+
+A run on the 2 sample jobs costs about 13 agent calls: per job, 1 plan, 2 or 3 workers, gap finding and scoring, plus tailoring on a go. A push that changes `06_planner/` runs only the two offline tests. **Actions → Run JobPilot planner (step 06) → Run workflow** also runs, on Groq, the planner eval (`eval`, 5 calls), one real run (`run`, about 13), or `both` (about 18), and commits the results.
 
 ## Tracing with Langfuse (optional)
 
