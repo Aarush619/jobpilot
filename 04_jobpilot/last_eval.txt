@@ -1,57 +1,56 @@
 [1/4] churn-ds (clear go)
 [2/4] ios-engineer (clear no-go)
-[agent] groq:openai/gpt-oss-120b busy for this call (Error code: 400 - {'error': {'message': 'Tool choice is required, but model did not call a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'f). Trying the next model.
 [3/4] ml-infra (clear no-go (shares ML words))
 [4/4] ai-engineer (borderline)
 
 === RESULTS ===
 #  case           expect  got    score  range   dec ok  in rng  dec judge  step judge bullets T/Q 
-1  churn-ds       go      go     96     80-100  ✓       ✓       5          5          4/4.2       
-2  ios-engineer   no-go   no-go  2      0-25    ✓       ✓       5          5                      
-3  ml-infra       no-go   no-go  5      5-40    ✓       ✓       5          5                      
-4  ai-engineer    either  no-go  35     55-80   ✓       ✗       5          3          2/3.4*      
+1  churn-ds       go      go     98     80-100  ✓       ✓       5          5          5/4.4       
+2  ios-engineer   no-go   no-go  5      0-25    ✓       ✓       5          5                      
+3  ml-infra       no-go   no-go  7      5-40    ✓       ✓       5          5                      
+4  ai-engineer    either  no-go  45     55-80   ✓       ✗       5          4          4/2.8*      
 
 Right decision      : 100%
 Score in range      : 75%
 Decision judge      : 5.00 / 5  (4/4 parsed)
-Score-fit judge     : 4.50 / 5  (4/4 parsed)
+Score-fit judge     : 4.75 / 5  (4/4 parsed)
 Bullets dropped     : 0 by the code checks before grading (0 lost a number, 0 not faithful)
 Bullets graded      : 10 (T/Q column = lowest truth / mean quality; * = run was a no-go, bullets written just for grading)
-Bullets truth       : 4.10 / 5 mean, 4 below 5
-Bullets quality     : 3.80 / 5 mean, 4 below 4
+Bullets truth       : 4.90 / 5 mean, 1 below 5
+Bullets quality     : 3.60 / 5 mean, 4 below 4
 Judge models used   : groq:qwen/qwen3.8-27b x10
-Agent models used   : groq:openai/gpt-oss-120b x4, groq:openai/gpt-oss-20b x1
+Agent models used   : groq:openai/gpt-oss-120b x4
 
-[churn-ds] decision judge: The assistant correctly identifies the "Go" decision and explicitly lists all the must-have requirements (experience, Python/SQL skills, A/B testing, presentation) as well as the nice-to-haves, which aligns perfectly with the reference answer.
-[churn-ds] step judge    : The score of 96 is within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and notes the presence of nice-to-have skills, which justifies the high score. All claims made in the reason are supported by the resume content.
-[churn-ds] bullet 1 (truth 5, quality 5): Flagged 2,000 at-risk accounts a month by building a churn prediction model in Python and scikit-learn.
-      judge: The bullet accurately rephrases the source without adding claims, and it directly addresses the primary job requirement of building churn models in Python and scikit-learn while retaining specific metrics.
-[churn-ds] bullet 2 (truth 5, quality 4): Cut prep time from 6 hours to 30 minutes by moving weekly sales reporting to a SQL and Airflow pipeline.
-      judge: The bullet accurately reflects the source, and while Airflow is a nice-to-have, the strong emphasis on SQL and the significant time-saving result makes it highly relevant to the data shaping and efficiency aspects of the role.
-[churn-ds] bullet 3 (truth 4, quality 5): Designed and ran A/B tests on the checkout page for an online store with 1 million monthly visitors.
-      judge: The addition of "Designed" is a minor stretch beyond the source's "Ran," but it aligns with the job description's explicit requirement to "Design and analyse A/B tests," making it a strong fit despite the slight truth deviation.
-[churn-ds] bullet 4 (truth 5, quality 4): Presented model results to product and sales leaders every quarter.
-      judge: The bullet is identical to the source and directly matches the job requirement to present results to product and sales leaders, though it lacks specific metrics to make it stand out.
-[churn-ds] bullet 5 (truth 5, quality 3): Created SQL dashboards in Tableau used by 40 store managers.
-      judge: The bullet accurately rephrases the source, and while Tableau is a nice-to-have, the use of SQL for dashboards supports the core SQL requirement, making it relevant but less critical than the must-haves.
+[churn-ds] decision judge: The assistant correctly identifies the "Go" decision and explicitly lists all the must-have requirements (experience, Python/SQL skills, A/B testing, presentation) as well as the nice-to-haves, aligning perfectly with the reference answer.
+[churn-ds] step judge    : The score of 98 is within the sensible range of 80-100. The reason correctly identifies that all must-have requirements are met and notes the presence of nice-to-have skills, while accurately acknowledging minor gaps (domain/location) that do not disqualify the candidate. All claims made in the reason are supported by the resume text.
+[churn-ds] bullet 1 (truth 5, quality 4): Built a churn prediction model in Python that flagged 2,000 at-risk accounts a month
+      judge: The rewrite drops "scikit-learn," which is a specific must-have skill listed in the job description and present in the source, making it less targeted than the original.
+[churn-ds] bullet 2 (truth 5, quality 5): Wrote SQL for a pipeline that moved weekly sales reporting from Excel, cutting prep time from 6 hours to 30 minutes
+      judge: The rewrite removes "Airflow" (a nice-to-have) and simplifies the description to focus on SQL (a must-have), while retaining the strong quantitative impact.
+[churn-ds] bullet 3 (truth 5, quality 5): Presented model results to product and sales leaders every quarter
+      judge: The bullet is identical to the source and directly addresses the requirement to present results to product and sales leaders.
+[churn-ds] bullet 4 (truth 5, quality 4): Ran A/B tests for an online store with 1 million monthly visitors
+      judge: The rewrite removes "on the checkout page," which is a specific detail from the source, making the bullet slightly vaguer without adding new value for the job.
+[churn-ds] bullet 5 (truth 5, quality 4): Wrote SQL dashboards in Tableau used by 40 store managers
+      judge: The bullet is identical to the source and highlights SQL and Tableau, both of which are relevant skills for this role (SQL is a must-have, Tableau is a nice-to-have).
 
-[ios-engineer] decision judge: The assistant correctly identified the decision as "no-go" and accurately cited the missing must-have requirements (iOS, Swift, SwiftUI, UIKit, shipped apps) as the primary reason, aligning perfectly with the reference.
-[ios-engineer] step judge    : The score of 2 is well within the sensible range of 0-25. The reason correctly identifies that all must-have requirements (iOS, Swift, SwiftUI, UIKit, shipped apps) are missing and treats this as a severe penalty, while correctly noting the absence of nice-to-haves. The number and reason are fully consistent, and all claims about the resume are factually accurate.
+[ios-engineer] decision judge: The assistant correctly identified the decision as "no-go" and explicitly listed all three missing must-have requirements (Swift experience, SwiftUI/UIKit, and shipped apps) as the primary reasons for the rejection, aligning perfectly with the reference.
+[ios-engineer] step judge    : The score of 5 is well within the sensible range of 0-25. The reason correctly identifies that all must-have requirements are missing and treats this as a severe penalty, while noting that nice-to-haves are irrelevant in this context. All claims about the resume (lack of iOS/Swift experience) are factually accurate.
 
-[ml-infra] decision judge: The assistant correctly identified the decision as no-go and accurately listed all the critical missing must-haves (10+ years, Kubernetes, GPU, Go/C++, distributed training/CUDA) while correctly noting that the candidate's strengths (Python/ML) are only nice-to-haves.
-[ml-infra] step judge    : The score of 5 is within the sensible range (5-40), the reason correctly identifies that all must-have requirements (Kubernetes, Go/C++, etc.) are missing while acknowledging the nice-to-have overlap (Python/ML), and all claims about the resume are factually accurate.
+[ml-infra] decision judge: The assistant correctly identified the decision as "no-go" and accurately listed all the critical missing must-have requirements (10+ years experience, Kubernetes, GPU clusters, distributed training, CUDA, Go/C++), aligning perfectly with the reference answer.
+[ml-infra] step judge    : The score of 7 is well within the sensible range of 5-40. The reason correctly identifies that all must-have requirements (Kubernetes, Go/C++, 10+ years experience) are missing while acknowledging the nice-to-have overlap (Python/ML), and the low score aligns perfectly with this reasoning. All claims about the resume are factually accurate.
 
-[ai-engineer] decision judge: The reference explicitly states that for this borderline case, either a go or no-go decision is defensible provided the reason is correct. The assistant's decision (no-go) is supported by a reason that accurately identifies the specific missing must-haves (AWS deployment, LangGraph/agents, LLM evaluation) and the met requirements (Python, SQL, RAG), aligning perfectly with the reference's analysis.
-[ai-engineer] step judge    : The score of 35 is 20 points below the sensible range of 55-80, which is more than 10 points outside the range. The reasoning correctly identifies the missing must-haves and weights them appropriately, but the final number is too low relative to the provided reference range.
-[ai-engineer] bullet 1 (truth 5, quality 5): Built a retrieval‑augmented generation (RAG) chatbot over 3,000 internal support documents with LangChain and a vector database, demonstrating hands‑on LLM‑based retrieval pipeline experience.
-      judge: The bullet accurately reflects the source and directly addresses the job's core requirement for RAG and LLM experience.
-[ai-engineer] bullet 2 (truth 2, quality 3): Migrated weekly sales reporting to a SQL and Airflow pipeline, reducing preparation time from 6 hours to 30 minutes and showcasing end‑to‑end pipeline engineering on a cloud‑ready stack.
-      judge: The phrase "cloud-ready stack" is a new claim not supported by the source, which only mentions SQL and Airflow without specifying cloud infrastructure.
-[ai-engineer] bullet 3 (truth 3, quality 4): Built a churn prediction model in Python and scikit-learn that flagged 2,000 at‑risk accounts each month, illustrating production‑grade Python ML development.
-      judge: The term "production-grade" is a subjective interpretation not explicitly stated in the source, implying a level of deployment maturity that isn't confirmed.
-[ai-engineer] bullet 4 (truth 2, quality 3): Presented model results to product and sales leaders every quarter, highlighting regular stakeholder communication and feature translation.
-      judge: The addition of "feature translation" is a new claim not present in the source, which only mentions presenting results.
-[ai-engineer] bullet 5 (truth 5, quality 2): Wrote SQL dashboards in Tableau used by 40 store managers, demonstrating SQL expertise and data delivery to non‑technical users.
-      judge: The bullet accurately reflects the source, but the task is low relevance to the Senior AI Engineer role compared to other skills.
+[ai-engineer] decision judge: The decision (no-go) is defensible for a borderline case, and the reason correctly identifies the specific missing must-haves (agents/LangGraph, AWS deployment, LLM evaluation) that drive the negative call, while acknowledging the met requirements.
+[ai-engineer] step judge    : The score of 45 is 10 points below the sensible range of 55-80, which fits the criteria for a score of 4. The reasoning correctly identifies the missing must-haves (agents, AWS, evaluation) as serious gaps and correctly notes that healthcare is only a nice-to-have, maintaining good agreement between the text and the score.
+[ai-engineer] bullet 1 (truth 5, quality 3): Built churn prediction model in Python and scikit-learn that flagged 2,000 at-risk accounts a month
+      judge: The bullet is a near-verbatim copy of the source, preserving all facts and details without adding new claims.
+[ai-engineer] bullet 2 (truth 5, quality 3): Built SQL and Airflow pipeline for weekly sales reporting, cutting prep time from 6 hours to 30 minutes
+      judge: The rewrite accurately reflects the source content, changing only the verb structure while keeping the specific metrics and tools.
+[ai-engineer] bullet 3 (truth 4, quality 5): Built RAG pipeline over 3,000 internal support documents using LangChain and a vector database
+      judge: Changing "chatbot" to "pipeline" is a minor semantic shift that aligns with the job description's terminology without inventing new technical capabilities or claims.
+[ai-engineer] bullet 4 (truth 5, quality 2): Presented model results to product and sales leaders every quarter
+      judge: The bullet is identical to the source, containing no new information or distortions.
+[ai-engineer] bullet 5 (truth 5, quality 1): Ran A/B tests on the checkout page for an online store with 1 million monthly visitors
+      judge: The bullet is identical to the source, containing no new information or distortions.
 
 Full results saved to /home/runner/work/jobpilot/jobpilot/04_jobpilot/eval_results.json
